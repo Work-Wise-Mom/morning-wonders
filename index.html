@@ -1947,7 +1947,6 @@ async function getAnswers() {
       blockedCount += (data.blocked || []).length;
       (data.charged || []).forEach(idx => { const q = batch[idx]; if (q && !q.usedUp) { q.usedUp = true; chargedCount++; } });
       unsourcedCount += (data.unsourced || []).length;
-      if (data.detail) problemDetail = data.detail;
     }
   } catch (err) {
     problem = 'network';
@@ -1975,7 +1974,6 @@ async function getAnswers() {
         <span class="success-icon">🤔</span>
         <div class="success-title">Let's try that another way</div>
         <div class="success-sub">${escHtml(notes.join(' '))}</div>
-        ${problemDetail ? `<div class="success-sub" style="font-size:0.75em;opacity:0.7;margin-top:8px;">Details for the grown-up: ${escHtml(problemDetail)}</div>` : ''}
         <button class="view-answers-btn" style="background:var(--amber); border-color:var(--amber);" onclick="renderQuestionBank()">← Back</button>
       </div>
     `;

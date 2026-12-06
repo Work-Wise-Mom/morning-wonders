@@ -252,6 +252,9 @@ function statsKey() {
 }
 
 async function saveMeter(env, meter) {
+  if (meter.problem) {
+    await env.CODES.put("lasterror", JSON.stringify(meter.problem), { expirationTtl: 60 * 60 * 24 * 14 });
+  }
   if (!meter.calls) return;
   const key = statsKey();
   const st = (await getJson(env.CODES, key)) || { dollars: 0, searches: 0, answered: 0, unsourced: 0, blocked: 0 };
@@ -267,6 +270,27 @@ async function saveMeter(env, meter) {
       expirationTtl: 60 * 60 * 24 * UNANSWERED_DAYS,
     });
   }
+}
+
+// Remembers the last AI problem so Maggie can see it on her code page.
+// Holds only the AI service's own error words, never a key or a question.
+function noteProblem(meter, where, err, extra) {
+  const e = (err && err.error && err.error.error) || {};
+  meter.problem = {
+    t: new Date().toISOString(),
+    where,
+    status: (err && err.status) || null,
+    type: e.type || extra || null,
+    message: String(e.message || (err && err.message) || extra || "").slice(0, 300),
+  };
+  console.error("AI problem", JSON.stringify(meter.problem));
+}
+
+// A short line for the app's error screen, so a grown-up can say what went wrong.
+function problemReason(meter) {
+  const p = meter.problem;
+  if (!p) return undefined;
+  return [p.where, p.status, p.type, p.message].filter(Boolean).join(" · ").slice(0, 200);
 }
 
 function logUnanswered(meter, kind, item) {
@@ -393,14 +417,22 @@ async function answerOne(client, env, item, meter) {
     // A long search paused the turn: send it back unchanged to let it finish.
     messages.push({ role: "assistant", content: msg.content });
   }
-  if (msg.stop_reason !== "end_turn") return null;
+  if (msg.stop_reason !== "end_turn") {
+    noteProblem(meter, "answer", null, `stopped early: ${msg.stop_reason}`);
+    return null;
+  }
 
   const searchFailed = (msg.content || []).some(
     (b) => b.type === "web_search_tool_result" && b.content && !Array.isArray(b.content) && b.content.error_code,
   );
   const { text, sources } = finalTextAndSources(msg.content || [], sites);
   if (!text || /NO_SOURCE/.test(text) || sources.length === 0) {
-    return searchFailed && sources.length === 0 ? null : { unsourced: true };
+    if (searchFailed && sources.length === 0) {
+      const b = (msg.content || []).find((x) => x.type === "web_search_tool_result" && x.content && x.content.error_code);
+      noteProblem(meter, "web search", null, `search error: ${b.content.error_code}`);
+      return null;
+    }
+    return { unsourced: true };
   }
   // No links in the answer itself; sources are shown separately.
   const answer = text
@@ -418,7 +450,7 @@ async function writeAnswers(client, env, items, meter) {
   const results = await Promise.all(
     items.map((it) =>
       answerOne(client, env, it, meter).catch((err) => {
-        console.error("answer failed", err && err.status);
+        noteProblem(meter, "answer", err);
         return null;
       }),
     ),
@@ -483,6 +515,9 @@ async function handleAsk(request, env) {
   const meter = newMeter();
   try {
     return await askInner(request, env, meter);
+  } catch (err) {
+    noteProblem(meter, "helper", err);
+    return json({ error: "ai_error", reason: problemReason(meter) }, 500);
   } finally {
     try {
       await saveMeter(env, meter);
@@ -544,8 +579,8 @@ async function askInner(request, env, meter) {
       meter,
     );
   } catch (err) {
-    console.error("question check failed", err && err.status);
-    return json({ error: "ai_error" }, 502);
+    noteProblem(meter, "question safety check", err);
+    return json({ error: "ai_error", reason: problemReason(meter) }, 502);
   }
   const toAnswer = items.filter((it) => {
     if (okQuestions.has(it.index)) return true;
@@ -593,7 +628,7 @@ async function askInner(request, env, meter) {
       }
     }
   } catch (err) {
-    console.error("answer check failed", err && err.status);
+    noteProblem(meter, "answer safety check", err);
     answers = new Map();
   }
 
@@ -615,7 +650,7 @@ async function askInner(request, env, meter) {
   for (const index of unsourced) logUnanswered(meter, "no_source", items[index]);
   meter.blocked = blocked.length;
   if (answers.size === 0 && blocked.length === 0 && unsourced.length === 0) {
-    return json({ error: "ai_error", remaining: after ? after.remaining : rec.remaining }, 502);
+    return json({ error: "ai_error", reason: problemReason(meter), remaining: after ? after.remaining : rec.remaining }, 502);
   }
   return json({
     answers: [...answers.entries()].map(([index, a]) => ({ index, answer: a.answer, sources: a.sources })),
@@ -721,6 +756,7 @@ async function handleAdmin(request, env, path) {
         perAnswered: st.answered ? Math.round((st.dollars / st.answered) * 10000) / 10000 : null,
       },
       unanswered: await listUnanswered(env),
+      lastError: await getJson(env.CODES, "lasterror"),
     });
   }
 

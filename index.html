@@ -1905,6 +1905,7 @@ async function getAnswers() {
   let chargedCount = 0;
   let unsourcedCount = 0;
   let problem = null;
+  let problemDetail = '';
 
   try {
     for (let i = 0; i < selected.length; i += MAX_PER_REQUEST) {
@@ -1919,7 +1920,11 @@ async function getAnswers() {
       });
       const { status, data } = await callHelper('/ask', { code, questions: payload });
       if (data && typeof data.remaining === 'number') localStorage.setItem('mw_left', String(data.remaining));
-      if (status !== 200) { problem = (data && data.error) || 'ai_error'; break; }
+      if (status !== 200) {
+        problem = (data && data.error) || 'ai_error';
+        problemDetail = [data && data.error, data && data.reason, 'status ' + status].filter(Boolean).join(' · ');
+        break;
+      }
 
       (data.answers || []).forEach(item => {
         const q = batch[item.index];
@@ -1953,7 +1958,7 @@ async function getAnswers() {
   save();
   updateBadges();
 
-  if (problem && newIds.length === 0) return showAnswerProblem(problem);
+  if (problem && newIds.length === 0) return showAnswerProblem(problem, problemDetail);
 
   newAnswerIds = newIds;
   const notes = [];
@@ -2000,14 +2005,16 @@ function problemText(problem) {
   }
 }
 
-function showAnswerProblem(problem) {
+function showAnswerProblem(problem, detail) {
   if (problem === 'bad_code') { localStorage.removeItem('mw_code'); localStorage.removeItem('mw_left'); }
   const p = problemText(problem);
+  const showDetail = detail && p.title === problemText('ai_error').title;
   document.getElementById('questionBankContent').innerHTML = `
     <div class="success-screen">
       <span class="success-icon">${p.icon}</span>
       <div class="success-title">${escHtml(p.title)}</div>
       <div class="success-sub">${escHtml(p.sub)}</div>
+      ${showDetail ? `<div class="success-sub" style="font-size:0.75em;opacity:0.7;margin-top:8px;">Details for the grown-up: ${escHtml(detail)}</div>` : ''}
       <button class="view-answers-btn" style="background:var(--amber); border-color:var(--amber);" onclick="renderQuestionBank()">← Back</button>
     </div>
   `;

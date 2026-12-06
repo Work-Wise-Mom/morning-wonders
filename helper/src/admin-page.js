@@ -60,6 +60,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
     <h2 style="margin-top:0">All codes</h2>
     <div class="msg" id="monthMsg"></div>
     <div class="msg" id="costMsg"></div>
+    <div class="msg" id="errMsg"></div>
     <table><thead><tr><th>Who</th><th>Code</th><th>Left</th><th>Used</th><th></th></tr></thead><tbody id="list"></tbody></table>
     <button class="secondary" id="refreshBtn">Refresh</button>
     <div class="msg" id="listMsg"></div>
@@ -107,6 +108,11 @@ async function loadList() {
       ' with no trusted source and ' + c.blocked + ' blocked by the safety check.'
     : 'AI cost this month: about ' + money(c.dollars || 0) + '. No answered questions yet.';
   $('costMsg').className = 'msg';
+  const le = data.lastError;
+  $('errMsg').textContent = le
+    ? 'Last AI problem (' + new Date(le.t).toLocaleString() + '): ' + [le.where, le.status, le.type, le.message].filter(Boolean).join(' · ')
+    : 'No AI problems in the last 2 weeks.';
+  $('errMsg').className = 'msg';
   const total = (c.answered || 0) + (c.unsourced || 0) + (c.blocked || 0);
   const pct = (n) => Math.round((n / total) * 100) + '%';
   $('pctMsg').textContent = total

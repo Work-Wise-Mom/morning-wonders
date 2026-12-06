@@ -17,3 +17,7 @@ ANSWER_EFFORT = "medium"
 [[kv_namespaces]]
 binding = "CODES"
 id = "31078c42d61843c9908c3fe6ee520f2c"
+
+# Keeps the helper's recent logs in the Cloudflare dashboard.
+[observability]
+enabled = true

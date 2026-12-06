@@ -1,0 +1,21 @@
+{
+  "name": "morning-wonders-helper",
+  "version": "1.0.0",
+  "description": "Helper server for Morning Wonders",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node test/run.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  },
+  "private": true,
+  "type": "module"
+}

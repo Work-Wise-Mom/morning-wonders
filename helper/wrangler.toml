@@ -1,0 +1,18 @@
+# Settings for the Morning Wonders helper server on Cloudflare.
+# No secrets go in this file. The AI key and admin password are added in
+# the Cloudflare dashboard as secrets.
+name = "morning-wonders-helper"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# Sites allowed to use the helper (comma-separated). Add more apps here later.
+[vars]
+ALLOWED_ORIGINS = "https://work-wise-mom.github.io"
+MONTHLY_QUESTION_LIMIT = "60"
+ANSWER_MODEL = "claude-opus-5-5"
+ANSWER_EFFORT = "medium"
+
+# Where the access codes are kept. Cloudflare creates this storage
+# automatically the first time the helper is deployed.
+[[kv_namespaces]]
+binding = "CODES"

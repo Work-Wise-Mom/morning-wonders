@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morning Wonders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --ink: #2c2416;
+    --ink-light: #5a4e3a;
+    --ink-faint: #9a8e7a;
+    --amber: #c17b2a;
+    --amber-light: #e8a94a;
+    --amber-pale: #f5ddb0;
+    --rust: #9e4a2a;
+    --sage: #4a6b4e;
+    --sage-pale: #d4e0d6;
+    --sky: #3a5c7a;
+    --sky-pale: #cddce8;
+    --plum: #6a3a6a;
+    --plum-pale: #e0d0e0;
+    --gold: #b8962e;
+    --shadow: rgba(44, 36, 22, 0.12);
+    --shadow-deep: rgba(44, 36, 22, 0.22);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 36px 20px 0;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+
+  .header-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(28px, 6vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+
+  .header-title em { font-style: italic; color: var(--amber); }
+
+  .header-sub {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-light);
+    margin-top: 8px;
+    margin-bottom: 24px;
+  }
+
+  /* ── Tab Badge ── */
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--amber);
+    color: white;
+    font-size: 8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin-left: 4px;
+    vertical-align: middle;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Bottom Navigation ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(44,36,22,0.08);
+    padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  .bottom-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 32px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-faint);
+    transition: color 0.2s;
+  }
+
+  .bottom-tab:hover { color: var(--ink-light); }
+  .bottom-tab.active { color: var(--amber); }
+
+  .bottom-tab-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .bottom-tab-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Push content above fixed bottom nav */
+  body { padding-bottom: 70px; }
+
+  /* ── Tab Panels ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Category toggle ── */
+  .category-toggle-wrap {
+    text-align: center;
+    margin: 20px auto 0;
+    max-width: 680px;
+    padding: 0 20px;
+  }
+
+  .category-toggle-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    transition: color 0.2s;
+  }
+  .category-toggle-btn:hover { color: var(--amber); }
+  .category-toggle-btn.open { color: var(--ink-light); }
+
+  /* ── Controls (category filter) ── */
+  .controls {
+    max-width: 680px;
+    margin: 24px auto 20px;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .filter-btn.active { background: var(--amber); border-color: var(--amber); color: white; }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    max-width: 680px;
+    margin: 0 auto 18px;
+    padding: 0 20px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: rgba(44,36,22,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--amber-light));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── Card Container ── */
+  .card-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    min-height: 200px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid rgba(44,36,22,0.1);
+    border-radius: 3px;
+    box-shadow: 0 2px 12px var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    display: block;
+    height: 3px;
+    width: 100%;
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  .card[data-cat="animals"]::before      { background: #4a6b4e; }
+  .card[data-cat="history"]::before      { background: #9e4a2a; }
+  .card[data-cat="science"]::before      { background: #3a5c7a; }
+  .card[data-cat="world"]::before        { background: #6a3a6a; }
+  .card[data-cat="etiquette"]::before    { background: #2a7a6a; }
+  .card[data-cat="food"]::before         { background: #c17b2a; }
+  .card[data-cat="space"]::before        { background: #3a3a7a; }
+  .card[data-cat="body"]::before         { background: #8a3a5a; }
+  .card[data-cat="language"]::before     { background: #3a6a5a; }
+  .card[data-cat="nature"]::before       { background: #3a7a3a; }
+  .card[data-cat="inventions"]::before   { background: #7a6a2a; }
+  .card[data-cat="medicine"]::before     { background: #7a2a3a; }
+  .card[data-cat="architecture"]::before { background: #5a4a7a; }
+  .card[data-cat="sports"]::before       { background: #2a5a8a; }
+  .card[data-cat="exploration"]::before  { background: #7a4a2a; }
+
+  .card-inner { padding: 28px 32px 24px; }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cat-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 1px;
+  }
+
+  .card[data-cat="animals"]      .cat-tag { background: #d4e0d6; color: #4a6b4e; }
+  .card[data-cat="history"]      .cat-tag { background: #f2e0da; color: #9e4a2a; }
+  .card[data-cat="science"]      .cat-tag { background: #cddce8; color: #3a5c7a; }
+  .card[data-cat="world"]        .cat-tag { background: #e0d0e0; color: #6a3a6a; }
+  .card[data-cat="etiquette"]    .cat-tag { background: #d0ece8; color: #2a7a6a; }
+  .card[data-cat="food"]         .cat-tag { background: #f5ddb0; color: #c17b2a; }
+  .card[data-cat="space"]        .cat-tag { background: #d0d0ec; color: #3a3a7a; }
+  .card[data-cat="body"]         .cat-tag { background: #eed4e0; color: #8a3a5a; }
+  .card[data-cat="language"]     .cat-tag { background: #d0e8e0; color: #3a6a5a; }
+  .card[data-cat="nature"]       .cat-tag { background: #d0ead0; color: #3a7a3a; }
+  .card[data-cat="inventions"]   .cat-tag { background: #ece8d0; color: #7a6a2a; }
+  .card[data-cat="medicine"]     .cat-tag { background: #eed0d8; color: #7a2a3a; }
+  .card[data-cat="architecture"] .cat-tag { background: #ddd8ec; color: #5a4a7a; }
+  .card[data-cat="sports"]       .cat-tag { background: #d0e4f0; color: #2a5a8a; }
+  .card[data-cat="exploration"]  .cat-tag { background: #ecddd0; color: #7a4a2a; }
+
+  .card-hook {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(17px, 3.2vw, 21px);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  .card-hook.is-question { font-style: italic; font-weight: 400; }
+  .card-hook .hook-icon  { display: inline-block; margin-right: 6px; font-style: normal; }
+
+  /* Reveal button */
+  .reveal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reveal-btn { color: var(--amber); border-color: var(--amber); background: transparent; }
+  @media (hover: hover) {
+    .reveal-btn:hover { background: rgba(193,123,42,0.08); }
+  }
+  .reveal-btn.revealed { background: transparent; color: var(--amber); border-color: var(--amber); }
+  .reveal-btn .btn-arrow { transition: transform 0.3s ease; font-size: 13px; }
+  .reveal-btn.revealed .btn-arrow { transform: rotate(90deg); }
+
+  /* Answer panel */
+  .card-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease;
+    opacity: 0;
+  }
+  .card-answer.open { max-height: 1200px; opacity: 1; }
+
+  .card-answer-inner {
+    border-top: 1px solid rgba(44,36,22,0.08);
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+
+  .answer-text {
+    font-family: 'Lora', serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--ink-light);
+  }
+  .answer-text strong { color: var(--ink); font-weight: 600; }
+
+  /* Expand */
+  .expand-section {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease;
+    opacity: 0;
+  }
+  .expand-section.open { max-height: 600px; opacity: 1; }
+
+  .expand-inner {
+    border-left: 2px solid var(--amber-pale);
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(193,123,42,0.04);
+  }
+  .expand-inner p {
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--ink-light);
+  }
+
+  .qa-expand-inner { font-style: normal; }
+
+  .qa-item {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(44,36,22,0.08);
+  }
+  .qa-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+  .qa-q {
+    font-family: 'Lora', serif;
+    font-size: 13.5px;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .qa-a {
+    font-family: 'Lora', serif;
+    font-size: 13.5px;
+    color: var(--ink-light);
+    line-height: 1.65;
+  }
+
+  .expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--amber);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 14px;
+    transition: color 0.2s;
+  }
+  .expand-btn:hover { color: var(--rust); }
+  .expand-btn .exp-icon { font-size: 12px; transition: transform 0.3s ease; }
+  .expand-btn.open .exp-icon { transform: rotate(45deg); }
+
+  /* ── Question input (on wonder card) ── */
+  .question-zone {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px dashed rgba(44,36,22,0.12);
+  }
+
+  .question-zone-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+  }
+
+  .question-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .question-input {
+    flex: 1;
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid rgba(44,36,22,0.15);
+    border-radius: 2px;
+    padding: 9px 12px;
+    resize: none;
+    min-height: 42px;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .voice-msg { font-size: 0.85rem; color: var(--ink-faint); margin-top: 4px; }
+  .voice-msg:empty { display: none; }
+  .chars-left { font-size: 0.8rem; color: var(--ink-faint); text-align: right; margin-top: 4px; min-height: 0; }
+  .chars-left:empty { display: none; }
+  .question-input::placeholder { color: var(--ink-faint); font-style: italic; }
+  .question-input:focus { border-color: var(--amber); }
+
+  .add-q-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 9px 14px;
+    border: 1.5px solid var(--amber);
+    border-radius: 2px;
+    background: var(--amber);
+    color: white;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    height: 42px;
+  }
+  .add-q-btn:hover { background: var(--rust); border-color: var(--rust); }
+
+  .q-added-msg {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--sage);
+    margin-top: 6px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .q-added-msg.show { opacity: 1; }
+
+  /* ── Next Wonder button ── */
+  .next-wrap {
+    max-width: 680px;
+    margin: 20px auto 0;
+    padding: 0 20px 50px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .next-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 13px 34px;
+    border: 1.5px solid var(--amber);
+    border-radius: 2px;
+    background: var(--amber);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  @media (hover: hover) {
+    .next-btn:hover { background: var(--rust); border-color: var(--rust); }
+  }
+  .next-btn.outline { background: transparent; color: var(--ink-light); border-color: rgba(44,36,22,0.25); }
+  .next-btn.outline:hover { border-color: var(--ink); color: var(--ink); background: transparent; }
+  .next-btn .next-arrow { font-size: 15px; transition: transform 0.2s ease; }
+  .next-btn:not(.outline):hover .next-arrow { transform: translateX(4px); }
+
+  /* ── Card animations ── */
+  @keyframes slideIn        { from { opacity:0; transform: translateX(40px);  } to { opacity:1; transform: translateX(0); } }
+  @keyframes slideOut       { from { opacity:1; transform: translateX(0);      } to { opacity:0; transform: translateX(-40px); } }
+  @keyframes slideInLeft    { from { opacity:0; transform: translateX(-40px);  } to { opacity:1; transform: translateX(0); } }
+  @keyframes slideOutRight  { from { opacity:1; transform: translateX(0);      } to { opacity:0; transform: translateX(40px); } }
+  .card.entering       { animation: slideIn       0.4s cubic-bezier(0.4,0,0.2,1) both; }
+  .card.leaving        { animation: slideOut      0.3s cubic-bezier(0.4,0,0.6,1) both; }
+  .card.entering-left  { animation: slideInLeft   0.4s cubic-bezier(0.4,0,0.2,1) both; }
+  .card.leaving-right  { animation: slideOutRight 0.3s cubic-bezier(0.4,0,0.6,1) both; }
+
+  /* ══════════════════════════════════
+     QUESTION BANK TAB
+  ══════════════════════════════════ */
+  .tab-section {
+    max-width: 680px;
+    margin: 32px auto 0;
+    padding: 0 20px 60px;
+  }
+
+  .tab-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .tab-section-sub {
+    font-family: 'Lora', serif;
+    font-size: 13.5px;
+    font-style: italic;
+    color: var(--ink-faint);
+    margin-bottom: 28px;
+  }
+
+  .empty-bank {
+    text-align: center;
+    padding: 50px 20px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-faint);
+  }
+
+  /* Question item in bank */
+  /* Outer row that holds checkbox + item box */
+  .q-item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .q-item-row .q-checkbox {
+    margin-top: 18px; /* vertically center with card */
+    width: 16px;
+    height: 16px;
+    accent-color: var(--amber);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .q-item {
+    flex: 1;
+    background: var(--warm-white);
+    border: 1px solid rgba(44,36,22,0.1);
+    border-radius: 3px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: background 0.2s, border-color 0.2s, opacity 0.3s;
+    cursor: pointer;
+  }
+
+  .q-item.selected {
+    background: rgba(193,123,42,0.06);
+    border-color: rgba(193,123,42,0.35);
+  }
+
+  .q-item.answered {
+    opacity: 0.45;
+  }
+
+  .q-item-body { flex: 1; }
+
+  .q-text {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 5px;
+  }
+
+  .q-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+
+  .q-meta .from-wonder {
+    color: var(--amber);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .q-meta .followup-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--plum);
+  }
+
+  .q-answered-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--sage);
+    padding: 2px 7px;
+    border: 1px solid var(--sage);
+    border-radius: 1px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-faint);
+    font-size: 14px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+    line-height: 1;
+    transition: color 0.2s;
+    margin-top: 1px;
+  }
+  .delete-btn:hover { color: var(--rust); }
+
+  .delete-answer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 7px 0;
+    transition: color 0.2s;
+  }
+  .delete-answer-btn:hover { color: var(--rust); }
+
+  /* Get Answers button */
+  .get-answers-wrap {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(44,36,22,0.1);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .get-answers-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 13px 28px;
+    border: 1.5px solid var(--amber);
+    border-radius: 2px;
+    background: var(--amber);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .get-answers-btn:hover:not(:disabled) { background: var(--rust); border-color: var(--rust); }
+  .get-answers-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .delete-selected-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 13px 20px;
+    border: 1.5px solid rgba(44,36,22,0.25);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .delete-selected-btn:hover:not(:disabled) { border-color: var(--rust); color: var(--rust); }
+  .delete-selected-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .selected-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--ink-faint);
+  }
+
+  /* Loading state */
+  .loading-overlay {
+    text-align: center;
+    padding: 50px 20px;
+    animation: fadeIn 0.3s ease both;
+  }
+
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform: translateY(0); } }
+
+  .loading-spinner {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    border: 2.5px solid var(--amber-pale);
+    border-top-color: var(--amber);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-light);
+  }
+
+  /* Success screen */
+  .success-screen {
+    text-align: center;
+    padding: 50px 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .success-icon {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .success-sub {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: var(--ink-light);
+    margin-bottom: 28px;
+  }
+
+  .view-answers-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 13px 28px;
+    border: 1.5px solid var(--amber);
+    border-radius: 2px;
+    background: var(--amber);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .view-answers-btn:hover { background: var(--rust); border-color: var(--rust); }
+
+  /* ══════════════════════════════════
+     ANSWERS TAB
+  ══════════════════════════════════ */
+  /* Answer card (one at a time) */
+  .answer-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(44,36,22,0.1);
+    border-radius: 3px;
+    box-shadow: 0 2px 12px var(--shadow);
+    overflow: hidden;
+    position: relative;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .answer-card::before {
+    content: '';
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, var(--sage), var(--sky));
+    width: 100%;
+  }
+
+  .answer-card-inner { padding: 28px 32px 24px; }
+
+  .answer-q-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+  }
+
+  .answer-q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 3vw, 20px);
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .answer-followup-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--plum);
+    margin-bottom: 18px;
+  }
+
+  .answer-divider {
+    height: 1px;
+    background: rgba(44,36,22,0.15);
+    margin: 24px 0 28px;
+  }
+
+  .answer-response {
+    font-family: 'Lora', serif;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--ink-light);
+  }
+  .answer-response strong { color: var(--ink); font-weight: 600; }
+
+  /* Collapsed wonder card inside answer */
+  .wonder-context {
+    margin-top: 22px;
+    border-top: 1px dashed rgba(44,36,22,0.12);
+    padding-top: 14px;
+  }
+
+  .wonder-context-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    transition: color 0.2s;
+  }
+  .wonder-context-toggle:hover { color: var(--amber); }
+  .wonder-context-toggle .wc-arrow { font-size: 11px; transition: transform 0.3s; }
+  .wonder-context-toggle.open .wc-arrow { transform: rotate(90deg); }
+
+  .wonder-context-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease;
+    opacity: 0;
+  }
+  .wonder-context-body.open { max-height: 600px; opacity: 1; }
+
+  .wonder-context-card {
+    margin-top: 12px;
+    background: var(--cream);
+    border: 1px solid rgba(44,36,22,0.08);
+    border-radius: 2px;
+    padding: 16px 18px;
+  }
+
+  .wonder-context-hook {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .wonder-context-answer {
+    font-family: 'Lora', serif;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink-light);
+  }
+
+  /* Follow-up question on answer card */
+  .followup-zone {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px dashed rgba(44,36,22,0.12);
+  }
+
+  .followup-zone-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+  }
+
+  /* Answers nav */
+  .answers-nav-wrap {
+    max-width: 680px;
+    margin: 20px auto 0;
+    padding: 0 20px 50px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .ans-nav-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 11px 24px;
+    border: 1.5px solid rgba(44,36,22,0.25);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ans-nav-btn:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .ans-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ── Answer list (persistent view) ── */
+  .answer-list-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .answer-list-row .answer-checkbox {
+    margin-top: 18px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--amber);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .answer-list-item {
+    flex: 1;
+    background: var(--warm-white);
+    border: 1px solid rgba(44,36,22,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, background 0.2s, border-color 0.2s;
+  }
+  .answer-list-item:hover { box-shadow: 0 2px 12px var(--shadow); }
+  .answer-list-item.selected {
+    background: rgba(193,123,42,0.06);
+    border-color: rgba(193,123,42,0.35);
+  }
+
+  .answer-list-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .answer-list-arrow {
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+  .answer-list-item.open .answer-list-arrow { transform: rotate(90deg); }
+
+  .answer-list-q {
+    flex: 1;
+  }
+
+  .answer-list-q-text {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.45;
+    margin-bottom: 4px;
+  }
+
+  .answer-list-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+
+  .answer-list-meta .from-wonder {
+    color: var(--amber);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .answer-list-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1);
+  }
+  .answer-list-item.open .answer-list-body { max-height: 1200px; }
+
+  .answer-list-body-inner {
+    padding: 0 16px 18px 16px;
+    border-top: 1px solid rgba(44,36,22,0.07);
+  }
+
+  /* ── Clickable q-item ── */
+  .q-item:hover { box-shadow: 0 2px 10px var(--shadow); }
+
+  /* ── Shared ── */
+  @media (max-width: 500px) {
+    .card-inner, .answer-card-inner { padding: 22px 18px 18px; }
+    .tab-section { padding: 0 14px 60px; }
+    .card-wrap, .progress-wrap, .next-wrap, .answers-nav-wrap { padding-left: 14px; padding-right: 14px; }
+    .controls { gap: 6px; }
+    .filter-btn { font-size: 9.5px; padding: 5px 9px; }
+  }
+
+  /* Access code box (question bank) */
+  .code-box {
+    background: var(--warm-white);
+    border: 1px solid rgba(44,36,22,0.12);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 22px;
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    color: var(--ink-light);
+  }
+  .code-box .code-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .code-box input {
+    flex: 1; min-width: 200px;
+    font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 1px;
+    padding: 9px 10px; border: 1px solid var(--ink-faint); border-radius: 2px;
+    background: white; color: var(--ink); text-transform: uppercase;
+  }
+  .code-box .code-btn {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 10px 16px; border: 1.5px solid var(--sage); border-radius: 2px;
+    background: var(--sage); color: white; cursor: pointer;
+  }
+  .code-box .code-btn:disabled { opacity: 0.5; cursor: wait; }
+  .code-box .link-btn {
+    background: none; border: none; padding: 0; margin-left: 6px; cursor: pointer;
+    font-family: 'Lora', serif; font-size: 13px; color: var(--sky); text-decoration: underline;
+  }
+  .code-box .code-left strong { color: var(--sage); }
+  .code-msg { margin-top: 8px; font-size: 13px; }
+  .code-msg.err { color: var(--rust); }
+
+  /* Grown-ups' settings */
+  header { position: relative; }
+  .settings-btn {
+    position: absolute; top: 14px; right: 16px;
+    background: none; border: none; cursor: pointer;
+    font-size: 22px; line-height: 1; color: var(--ink-faint); padding: 6px;
+  }
+  .settings-btn:hover { color: var(--amber); }
+  .set-card {
+    background: var(--warm-white); border: 1px solid rgba(44,36,22,0.12); border-radius: 6px;
+    padding: 18px; margin-bottom: 16px; font-family: 'Lora', serif; font-size: 14px; color: var(--ink-light);
+  }
+  .set-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; color: var(--ink); margin: 0 0 6px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .set-help { font-size: 13px; color: var(--ink-faint); margin-top: 6px; line-height: 1.5; }
+  .set-input {
+    font-family: 'DM Mono', monospace; font-size: 16px; letter-spacing: 2px;
+    padding: 9px 10px; border: 1px solid var(--ink-faint); border-radius: 2px; background: white; color: var(--ink);
+    width: 140px;
+  }
+  .set-btn {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 10px 16px; border: 1.5px solid var(--sage); border-radius: 2px;
+    background: var(--sage); color: white; cursor: pointer; margin-top: 10px;
+  }
+  .set-btn.plain { background: none; color: var(--ink-light); border-color: var(--ink-faint); }
+  .set-link { background: none; border: none; padding: 0; cursor: pointer; font-family: 'Lora', serif; font-size: 13px; color: var(--sky); text-decoration: underline; }
+  .set-msg { font-size: 13px; margin-top: 8px; min-height: 1em; }
+  .set-msg.err { color: var(--rust); }
+  .switch { position: relative; width: 52px; height: 30px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span {
+    position: absolute; inset: 0; border-radius: 30px; background: #cfc6b4; cursor: pointer; transition: background 0.2s;
+  }
+  .switch span::before {
+    content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%;
+    background: white; transition: transform 0.2s; box-shadow: 0 1px 3px var(--shadow);
+  }
+  .switch input:checked + span { background: var(--sage); }
+  .switch input:checked + span::before { transform: translateX(22px); }
+  .switch input:disabled + span { opacity: 0.4; cursor: not-allowed; }
+
+  /* AI answers off: no question boxes, no Questions/Answers tabs, no family Q&A on cards */
+  body.ai-off .question-zone,
+  body.ai-off .ask-btn,
+  body.ai-off .qa-toggle,
+  body.ai-off .qa-toggle + .expand-section,
+  body.ai-off #navQuestions,
+  body.ai-off #navAnswers { display: none !important; }
+  /* On with limits: no question box on the wonder cards (questions are added from Recent) */
+  body.ai-limits .card .question-zone { display: none !important; }
+
+  .kid-note {
+    background: var(--amber-pale); border-left: 4px solid var(--amber); border-radius: 4px;
+    padding: 12px 14px; margin-bottom: 16px; font-family: 'Lora', serif; font-size: 14px; color: var(--ink);
+  }
+  .mode-opt {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; cursor: pointer;
+    border-top: 1px solid rgba(44,36,22,0.08);
+  }
+  .mode-opt:first-of-type { border-top: none; }
+  .mode-opt input { margin-top: 3px; accent-color: var(--sage); width: 18px; height: 18px; flex-shrink: 0; }
+  .mode-opt strong { display: block; color: var(--ink); font-size: 15px; }
+
+  /* Voice typing */
+  .mic-btn {
+    display: none; align-items: center; justify-content: center;
+    width: 42px; flex-shrink: 0; border: 1.5px solid var(--amber); border-radius: 2px;
+    background: white; font-size: 18px; cursor: pointer;
+  }
+  body.voice-on .mic-btn { display: inline-flex; }
+  .mic-btn.listening { background: var(--amber-pale); animation: micPulse 1s ease-in-out infinite; }
+  @keyframes micPulse { 50% { opacity: 0.55; } }
+
+  /* 🤔 I wonder about this */
+  .wonder-btn {
+    display: none; align-items: center; gap: 6px; margin-left: auto;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--ink-light); background: white; border: 1.5px solid var(--amber-pale); border-radius: 20px;
+    padding: 5px 10px; cursor: pointer;
+  }
+  .wonder-btn .wb-emoji { font-size: 15px; filter: grayscale(1); opacity: 0.6; }
+  .wonder-btn.on { background: var(--amber-pale); border-color: var(--amber); color: var(--ink); }
+  .wonder-btn.on .wb-emoji { filter: none; opacity: 1; }
+  body.ai-limits .card .wonder-btn, body.ai-off .card .wonder-btn { display: inline-flex; }
+
+  /* Recent tab */
+  .recent-tools { display: flex; gap: 10px; align-items: center; margin: 4px 0 18px; flex-wrap: wrap; }
+  .recent-filter {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+    background: white; border: 1.5px solid var(--amber-pale); border-radius: 20px; padding: 6px 12px;
+    color: var(--ink-light); cursor: pointer;
+  }
+  .recent-filter.on { background: var(--amber-pale); border-color: var(--amber); color: var(--ink); }
+  .recent-day {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--ink-faint); margin: 18px 0 8px;
+  }
+  .recent-item {
+    background: var(--warm-white); border: 1px solid rgba(44,36,22,0.12); border-radius: 6px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .recent-head { display: flex; align-items: flex-start; gap: 10px; padding: 14px; }
+  .recent-hook {
+    flex: 1; background: none; border: none; text-align: left; cursor: pointer; padding: 0;
+    font-family: 'Playfair Display', Georgia, serif; font-size: 16px; line-height: 1.35; color: var(--ink);
+  }
+  .recent-hook .rh-icon { margin-right: 6px; }
+  .recent-wonder {
+    background: none; border: none; cursor: pointer; font-size: 20px; padding: 0 2px; line-height: 1;
+    filter: grayscale(1); opacity: 0.35;
+  }
+  .recent-wonder.on { filter: none; opacity: 1; }
+  .recent-body { display: none; padding: 0 14px 16px; font-family: 'Lora', serif; font-size: 15px; color: var(--ink-light); line-height: 1.6; }
+  .recent-item.open .recent-body { display: block; }
+  .recent-body .rb-more { margin-top: 10px; font-size: 14px; }
+  .recent-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .recent-act {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 9px 14px; border-radius: 2px; cursor: pointer; border: 1.5px solid var(--ink-faint);
+    background: none; color: var(--ink-light);
+  }
+  .recent-act.ask-btn { background: var(--amber); border-color: var(--amber); color: white; }
+  .recent-body .question-zone { display: none; }
+  .recent-body .question-zone.show { display: block; }
+  body.ai-off .recent-body .question-zone.show { display: none !important; }
+  .recent-qa { margin-top: 12px; }
+
+  /* Sources under AI answers */
+  .answer-sources { margin-top: 12px; font-family: 'Lora', serif; font-size: 13px; color: var(--ink-faint); }
+  .answer-sources-label {
+    font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .answer-sources ol { margin: 0; padding-left: 18px; }
+  .answer-sources li { margin: 2px 0; }
+  .answer-sources a { color: var(--sky); word-break: break-word; }
+  .answer-sources .src-site { color: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">A morning tradition</div>
+  <h1 class="header-title">Morning <em>Wonders</em></h1>
+  <p class="header-sub">Something curious for the breakfast table</p>
+  <button class="settings-btn" onclick="openSettings()" aria-label="Settings for grown-ups" title="Settings for grown-ups">⚙</button>
+
+
+</header>
+
+<!-- ══════════════════════════ TAB 1: WONDERS ══════════════════════════ -->
+<div class="tab-panel active" id="panel-wonders">
+  <div class="category-toggle-wrap">
+    <button class="category-toggle-btn" onclick="toggleCategories(this)" id="categoryToggleBtn">
+      Filter by category ▾
+    </button>
+  </div>
+  <div class="controls" id="controls" style="display:none;">
+    <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+    <button class="filter-btn" onclick="filterCards('animals', this)">Animals</button>
+    <button class="filter-btn" onclick="filterCards('history', this)">History</button>
+    <button class="filter-btn" onclick="filterCards('science', this)">Science</button>
+    <button class="filter-btn" onclick="filterCards('world', this)">World</button>
+    <button class="filter-btn" onclick="filterCards('food', this)">Food</button>
+    <button class="filter-btn" onclick="filterCards('space', this)">Space</button>
+    <button class="filter-btn" onclick="filterCards('body', this)">Body</button>
+    <button class="filter-btn" onclick="filterCards('etiquette', this)">Etiquette</button>
+    <button class="filter-btn" onclick="filterCards('language', this)">Language</button>
+    <button class="filter-btn" onclick="filterCards('nature', this)">Nature</button>
+    <button class="filter-btn" onclick="filterCards('inventions', this)">Inventions</button>
+    <button class="filter-btn" onclick="filterCards('medicine', this)">Medicine</button>
+    <button class="filter-btn" onclick="filterCards('architecture', this)">Architecture</button>
+    <button class="filter-btn" onclick="filterCards('sports', this)">Sports</button>
+    <button class="filter-btn" onclick="filterCards('exploration', this)">Exploration</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progressText">Wonder 1</span>
+      <span id="progressTotal"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card-wrap" id="cardWrap"></div>
+
+  <div class="next-wrap" id="nextWrap">
+    <button class="next-btn outline" id="backBtn" onclick="prevCard()" style="display:none;">
+      <span class="next-arrow" style="transform:rotate(180deg); display:inline-block;">→</span> Back
+    </button>
+    <button class="next-btn" id="nextBtn" onclick="nextCard()">
+      Next Wonder <span class="next-arrow">→</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════ RECENT WONDERS ══════════════════════════ -->
+<div class="tab-panel" id="panel-recent">
+  <div class="tab-section" id="recentContent"></div>
+</div>
+
+<!-- ══════════════════════════ TAB 2: QUESTIONS ══════════════════════════ -->
+<div class="tab-panel" id="panel-questions">
+  <div class="tab-section" id="questionBankContent">
+    <!-- rendered by JS -->
+  </div>
+</div>
+
+<!-- ══════════════════════════ SETTINGS (grown-ups) ══════════════════════════ -->
+<div class="tab-panel" id="panel-settings">
+  <div class="tab-section" id="settingsContent"></div>
+</div>
+
+<!-- ══════════════════════════ TAB 3: ANSWERS ══════════════════════════ -->
+<div class="tab-panel" id="panel-answers">
+  <div class="progress-wrap" id="answersProgressWrap" style="margin-top:24px; display:none;">
+    <div class="progress-label">
+      <span id="answersProgressText"></span>
+      <span id="answersProgressTotal"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="answersProgressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card-wrap" id="answerCardWrap" style="padding-top:24px;"></div>
+
+  <div class="answers-nav-wrap" id="answersNavWrap" style="display:none;">
+    <button class="ans-nav-btn outline" id="answerPrevBtn" onclick="navigateAnswer(-1)">← Prev</button>
+    <button class="ans-nav-btn" id="answerNextBtn" onclick="navigateAnswer(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  HELPER SERVER
+//  The helper holds the AI key and checks access codes, so no key
+//  ever lives in this page. Put the helper's web address here.
+// ═══════════════════════════════════════════════════════════
+const HELPER_URL = 'PASTE_HELPER_ADDRESS_HERE';
+// Cloudflare Web Analytics token (not a secret). Counts visits and page views only.
+const ANALYTICS_TOKEN = 'PASTE_ANALYTICS_TOKEN_HERE';
+const MAX_PER_REQUEST = 5;
+
+// ═══════════════════════════════════════════════════════════
+//  FACT BANK
+// ═══════════════════════════════════════════════════════════
+const facts = [
+  // ANIMALS
+  {cat:"animals",hook:"Why do cats bring you dead mice, even when they're well fed?",isQ:true,answer:"Nobody knows for sure, but scientists have some good ideas. Mother cats bring prey home to <strong>teach their kittens to hunt</strong>, so your cat may be treating you like a kitten that needs lessons. Another idea is that home feels like a safe place to eat, and then your cat gets distracted by its food bowl.",more:"Even well-fed cats keep hunting. The urge to hunt is separate from feeling hungry."},
+  {cat:"animals",hook:"Elephants are afraid of bees.",isQ:false,answer:"Despite being the largest land animals on Earth, elephants back away from buzzing bees. Bees can sting the tender skin around their eyes and inside their trunk. In Kenya, farmers have learned to <strong>protect crops with fences made of beehives</strong>, and elephants tend to stay away.",more:"Elephants even have a special rumbling call that seems to mean 'bees!' When scientists played it back, other elephants moved away and shook their heads."},
+  {cat:"animals",hook:"A group of flamingos can be called a flamboyance.",isQ:false,answer:"It's one of the most fun group names in English: a <strong>flamboyance of flamingos</strong>. Others include a murder of crows, a tower of giraffes, and a conspiracy of lemurs.",more:"Some group names are very old. Lists of them were written in England in the 1400s, like the Book of St. Albans from 1486. Others, like many of the newer animal ones, were made up much more recently just for fun."},
+  {cat:"animals",hook:"Octopuses have three hearts, and one stops when they swim.",isQ:false,answer:"Two small hearts pump blood through the gills, and one main heart pumps it to the rest of the body. When an octopus swims, <strong>the main heart stops beating</strong>. That's one reason octopuses would rather crawl, since swimming tires them out.",more:"Octopus blood is blue. It uses a copper-based molecule called hemocyanin instead of iron-based hemoglobin, which helps it carry oxygen in cold water with little oxygen."},
+  {cat:"animals",hook:"Crows can recognize human faces — and hold grudges.",isQ:false,answer:"Scientists in Seattle wore a certain mask while catching and releasing crows. For years afterward, crows <strong>scolded and swooped at anyone wearing that mask</strong> but ignored other masks. Even crows that had never been caught joined in, so they learned it from each other.",more:"Crows have big brains for their size. They can use tools, solve puzzles, and remember people for years."},
+  {cat:"animals",hook:"Wombats are the only animals that make cube-shaped droppings.",isQ:false,answer:"Wombat droppings come out <strong>shaped like little cubes</strong>. Scientists found that the end of a wombat's intestine has stiff and stretchy sections that squeeze the waste into cube shapes as it dries. Wombats leave their droppings on rocks and logs to mark their territory, and the flat sides may help keep them from rolling off.",more:"The scientists who figured this out won a funny science award called the Ig Nobel Prize in 2019. They think it could inspire new ways to make cube shapes in factories."},
+  {cat:"animals",hook:"Sea otters wrap themselves in kelp so they don't drift away while sleeping.",isQ:false,answer:"Otters sleep floating on their backs. To avoid drifting out to sea, they wrap strands of kelp around their bodies as an anchor. Groups of resting otters are called a <strong>raft</strong> and often float together in clusters.",more:"Sea otters have the densest fur of any animal — up to a million hairs per square inch. They have no blubber, so fur is their only insulation against freezing water."},
+  {cat:"animals",hook:"A snail glued into a museum display woke up four years later.",isQ:false,answer:"When it gets too dry, a snail can seal its shell shut with a layer of dried mucus and go into a deep rest called <strong>estivation</strong>. In 1846, a desert snail was glued to a card at the British Museum, thought to be dead. In 1850, staff noticed it was alive, put it in water, and <strong>it crawled out</strong>.",more:"Snails rest through hot, dry weather (estivation) and through cold winters (hibernation)."},
+  {cat:"animals",hook:"Why do dogs turn in circles before lying down?",isQ:true,answer:"Scientists think it's an instinct from wild ancestors like wolves. Turning in circles may <strong>flatten grass or leaves</strong> into a comfy bed and help them check the spot before settling down. Pet dogs still do it, even on soft carpet.",more:""},
+  {cat:"animals",hook:"Sharks are older than trees.",isQ:false,answer:"Sharks have been around for about <strong>450 million years</strong>, based on fossil scales. The oldest known trees grew about 385 million years ago. That means sharks were swimming the oceans for tens of millions of years before the first trees grew, and they made it through all five of Earth's great mass extinctions.",more:"Shark skeletons are made of cartilage, like the bendy part of your ears, so they rarely turn into fossils. Most of what we know about ancient sharks comes from their teeth."},
+  {cat:"animals",hook:"Butterflies taste with their feet.",isQ:false,answer:"Butterflies have taste sensors called chemoreceptors on their feet. When they land on a leaf, they can instantly tell <strong>whether the plant is edible</strong> — before they even use their mouth. Mother butterflies use this to find the right plants to lay their eggs on.",more:"Mother butterflies drum on leaves with their feet to taste them. It helps them find the right plant for their caterpillars to eat."},
+  {cat:"animals",hook:"A jellyfish has no brain, no heart, and no blood — and has existed for over 500 million years.",isQ:false,answer:"Jellyfish are some of the simplest animals on Earth. They have no brain, no heart, no blood, and no bones, just a loose net of nerves. Fossils show they were around <strong>more than 500 million years ago</strong>, long before the dinosaurs.",more:"A jellyfish's body is about 95 percent water."},
+  {cat:"animals",hook:"Polar bears have black skin and transparent fur.",isQ:false,answer:"Polar bear fur isn't really white. Their long outer hairs are <strong>hollow and see-through</strong>, and they look white because they scatter light. Underneath all that fur, polar bear skin is black.",more:"People once thought the hollow hairs worked like fiber-optic cables, carrying sunlight to the skin, but scientists showed that isn't true. The fur's main job is keeping the bear warm."},
+  {cat:"animals",hook:"A hummingbird's heart beats over 1,000 times per minute.",isQ:false,answer:"At rest, a hummingbird's heart beats around 250 times per minute. When it flies, it can top <strong>1,200 beats per minute</strong>. To fuel all that, hummingbirds eat almost constantly, visiting hundreds of flowers a day. At night they go into a deep, chilly sleep called torpor to save energy.",more:"Hummingbirds can hover in place and even fly backward. Their wings move in a figure-eight pattern."},
+  // HISTORY
+  {cat:"history",hook:"The shortest war in history lasted 38 minutes.",isQ:false,answer:"In 1896, Britain and the Sultanate of Zanzibar fought the <strong>Anglo-Zanzibar War</strong>. Britain gave an ultimatum, the Sultan refused, and British ships opened fire. Zanzibar gave up about 38 minutes later.",more:"Accounts say it lasted somewhere between 38 and 45 minutes. Either way, it was over before lunch."},
+  {cat:"history",hook:"Napoleon was once chased by rabbits, according to a general's memoir.",isQ:false,answer:"A French general wrote that in 1807, a rabbit hunt was arranged for Napoleon. But the rabbits were <strong>tame, farm-raised bunnies</strong>. When they were let out, they ran toward Napoleon instead of away, maybe hoping for food, and he retreated to his carriage.",more:"The story comes from one person's memoir, so historians can't be completely sure every detail happened that way. Tame rabbits do link people with feeding time."},
+  {cat:"history",hook:"Cleopatra lived closer in time to the Moon landing than to the pyramids.",isQ:false,answer:"The Great Pyramid was built around 2560 BC. Cleopatra was born around 69 BC — <strong>2,500 years after</strong> the pyramid. The Moon landing was 1969 AD, only about 2,000 years after Cleopatra. The pyramids are further from her world than she is from ours.",more:"Woolly mammoths were still alive on a remote Arctic island called Wrangel Island when the Great Pyramid was built."},
+  {cat:"history",hook:"Oxford University is older than the Aztec Empire.",isQ:false,answer:"Teaching at Oxford began around 1096 AD. The <strong>Aztec Empire was founded in 1428 AD</strong> — more than 300 years later. When the Aztecs were at their height, Oxford students had already been studying there for centuries.",more:"Oxford was already about 250 years old when the Black Death swept Europe, and more than 450 years old when Shakespeare was born."},
+  {cat:"history",hook:"The Eiffel Tower was supposed to be torn down after 20 years.",isQ:false,answer:"Built for the 1889 World's Fair in Paris, the Eiffel Tower was only allowed to stand for <strong>20 years</strong>. Many famous artists and writers signed a letter against it. It was saved partly because it turned out to be very useful as a tall antenna for radio.",more:"The writer Guy de Maupassant was one of the people who signed that protest letter."},
+  {cat:"history",hook:"Vikings didn't actually wear horned helmets.",isQ:false,answer:"The horned Viking helmet comes from the <strong>1800s</strong>. It was made famous by costumes designed for a Wagner opera in 1876. The only nearly complete Viking helmet ever found is a rounded iron cap with a guard around the eyes, and no horns.",more:"Horned helmets did exist in Scandinavia during the Bronze Age, around 900 BC, about 1,700 years before the Vikings. Artists in the 1800s mixed the two eras together."},
+  {cat:"history",hook:"The Great Fire of London destroyed 13,000 homes — but the official death toll was just six.",isQ:false,answer:"The fire burned for four days in 1666 and destroyed 13,000 houses and 87 churches. Official records show only <strong>six deaths</strong>, as most residents evacuated. Historians believe the true number was higher — deaths among the poor were rarely recorded.",more:"The fire came a year after the Great Plague, which killed about 100,000 people. People often say the fire ended the plague, but historians say the plague was already fading, and the poorest areas outside the city walls, where plague was worst, didn't burn."},
+  {cat:"history",hook:"Ancient Romans had fast food restaurants.",isQ:false,answer:"Pompeii, buried by a volcano in 79 AD, had dozens of <strong>thermopolia</strong>, counter-service shops where people bought hot food and drinks. Many Romans lived in small apartments without kitchens, so grabbing food out was part of everyday life.",more:"In one thermopolium, archaeologists found traces of duck, pork, goat, fish, snails, and wine. Fast food is not a modern invention."},
+  {cat:"history",hook:"The Library of Alexandria wasn't destroyed in one dramatic fire.",isQ:false,answer:"The famous story of a single catastrophic fire is a myth. The Library of Alexandria actually <strong>declined slowly over centuries</strong> — through funding cuts, neglect, and a series of smaller incidents. Julius Caesar accidentally burned some books in 48 BC, but the library continued for centuries after that.",more:"The real story is a slow fade: support and money dried up, scholars stopped coming, and the collection was lost bit by bit over hundreds of years."},
+  {cat:"history",hook:"For a long time, left-handed children were made to write with their right hand.",isQ:false,answer:"Well into the 1900s in many countries, left-handed children were <strong>made to write with their right hand</strong>, sometimes with their left hand tied behind their back. Left-handedness was seen as wrong or unlucky. Even the word 'sinister' comes from the Latin word for left.",more:"About 1 in 10 people are left-handed. Today we know it's simply how some people are, not a choice or a problem."},
+  {cat:"history",hook:"The man who designed the modern Frisbee had his ashes made into Frisbees.",isQ:false,answer:"Ed Headrick worked at Wham-O, the toy company that sold the Frisbee, and he redesigned it into the modern Frisbee disc in the 1960s. He also invented disc golf. When he died in 2002, he asked that his ashes be <strong>mixed into a batch of discs</strong>. Some went to family and friends, and the rest were sold to raise money for a disc golf museum.",more:"The first flying disc was invented by Walter Morrison, who sold it to Wham-O. The name Frisbee came from the Frisbie Pie Company of Connecticut, whose empty pie tins college students liked to toss around."},
+  // SCIENCE
+  {cat:"science",hook:"Scientists still argue about whether hot water can freeze faster than cold water.",isQ:false,answer:"In 1963, a Tanzanian student named Erasto Mpemba noticed that hot ice cream mix froze faster than cold mix. His teacher told him he was wrong, but he kept asking, and in 1969 he and a professor published a paper about it. It's now called the <strong>Mpemba effect</strong>.",more:"Some experiments seem to show it and others don't, so scientists are still debating whether and when it really happens. Sometimes a question stays open for a long time."},
+  {cat:"science",hook:"You can't hum while holding your nose closed.",isQ:false,answer:"Try it right now. With your lips closed, humming needs <strong>air to flow out through your nose</strong>. Pinch your nose shut and the hum fades away almost right away, because the air has nowhere to go.",more:""},
+  {cat:"science",hook:"Why is the sky blue — but sunsets are red and orange?",isQ:true,answer:"Sunlight contains all colors. Gas molecules scatter shorter blue wavelengths more than longer red ones — called <strong>Rayleigh scattering</strong>. At sunset, light travels through far more atmosphere, all the blue scatters away, and only red and orange reach your eyes.",more:"This is why distant mountains look slightly blue — air scatters blue light into your line of sight. Leonardo da Vinci wrote about this and used it deliberately in his paintings."},
+  {cat:"science",hook:"Honey can last for thousands of years.",isQ:false,answer:"Archaeologists have found pots of honey in ancient Egyptian tombs, thousands of years old and still preserved. Honey has very little water in it and is slightly acidic, which makes it <strong>very hard for germs to grow</strong>. Sealed honey can last almost forever.",more:"Special medical honey is still used in some hospitals today to help heal wounds."},
+  {cat:"science",hook:"If you removed all the empty space from every atom in every human on Earth, we'd all fit in a sugar cube.",isQ:false,answer:"Atoms are almost entirely <strong>empty space</strong>. If an atom were as big as a football stadium, its center, the nucleus, would be smaller than a pea. Squeeze out all that space from every person on Earth, and what's left could fit in about a sugar cube, though it would weigh hundreds of millions of tons.",more:"You don't fall through your chair because the tiny electrons in your atoms and the chair's atoms push each other away."},
+  {cat:"science",hook:"There's a fungus that hijacks ants and controls their bodies.",isQ:false,answer:"A fungus called Ophiocordyceps infects carpenter ants. It makes the ant climb to just the right height, bite onto a leaf, and hang there while the fungus <strong>grows out of its body and drops spores</strong> onto ants below.",more:"Scientists found the fungus spreads through the ant's muscles but leaves its brain alone. Exactly how it steers the ant is still being studied."},
+  {cat:"science",hook:"The human body is made of roughly 30 trillion cells.",isQ:false,answer:"Scientists estimate an adult body has about <strong>30 to 37 trillion cells</strong>. If you counted one cell per second without stopping, it would take you about a million years. Your body also carries a similar number of bacteria, mostly in your gut.",more:"Most of your cells are red blood cells. They have no nucleus and live only about 120 days before being replaced."},
+  {cat:"science",hook:"Lightning flashes about 45 times every second somewhere on Earth.",isQ:false,answer:"At any moment, roughly 2,000 thunderstorms are happening around the world. Together they make about <strong>45 lightning flashes every second</strong>, around 4 million a day. A lightning bolt heats the air around it to about 30,000 Kelvin, roughly five times hotter than the surface of the Sun.",more:"Lightning also produces ozone. The fresh sharp smell after a thunderstorm is partly ozone created by lightning splitting oxygen molecules."},
+  {cat:"science",hook:"Sound travels four times faster through water than through air.",isQ:false,answer:"Sound travels at about 340 meters per second through air. Through water it goes about <strong>1,480 meters per second</strong>, more than four times faster. Sound also fades much less in water, which is one reason some whale calls can be heard hundreds of miles away.",more:"Sound travels even faster through solids. Through steel it moves at about 5,100 meters per second. This is why you can hear a distant train by pressing your ear to the rail long before you can hear it through the air."},
+  {cat:"science",hook:"Glass is a solid, but a very strange one.",isQ:false,answer:"Most solids have molecules arranged in a neat crystal lattice. Glass is an <strong>amorphous solid</strong> — its molecules are frozen in a random, disordered arrangement, more like a snapshot of a liquid than a true crystal. It behaves like a solid in every practical sense, but its internal structure is unusual.",more:"The old idea that glass slowly flows over time — cited as an explanation for thicker-bottomed old windows — is a myth. Old windows are uneven because of how glass was manufactured, not because it flowed. Glass does not flow at room temperature."},
+  // WORLD
+  {cat:"world",hook:"The country with the most time zones is France — not Russia.",isQ:false,answer:"France has <strong>12 time zones</strong> because it counts overseas territories like French Polynesia and Martinique. Russia has 11 contiguous time zones but France edges it out.",more:""},
+  {cat:"world",hook:"In Iceland, it's traditional to give books on Christmas Eve and spend the night reading.",isQ:false,answer:"Iceland's tradition is called <strong>Jólabókaflóð</strong> — 'Christmas Book Flood.' On Christmas Eve, families exchange books, get cozy, eat chocolate, and read late into the night.",more:"Iceland has one of the highest rates of book publishing per capita in the world."},
+  {cat:"world",hook:"Finland has a word for something English has no word for: 'sisu.'",isQ:false,answer:"'Sisu' means inner determination and resilience — especially the ability to keep going <strong>even after you know the odds are against you</strong>. It's the stubborn refusal to give up after you probably should.",more:"Portuguese has 'saudade' (deep longing for something lost). Danish has 'hygge' (warm togetherness). Japanese has 'wabi-sabi' (finding beauty in imperfection)."},
+  {cat:"world",hook:"Saudi Arabia has no rivers.",isQ:false,answer:"Saudi Arabia is one of the largest countries in the world but has <strong>no permanent rivers</strong> — only wadis, riverbeds that fill briefly after rare rainfall. Fresh water comes almost entirely from ancient underground aquifers and coastal desalination plants.",more:"Saudi Arabia is the world's largest producer of desalinated water, using enormous energy to remove salt from seawater."},
+  {cat:"world",hook:"Mongolia has more horses than people.",isQ:false,answer:"Mongolia has about 3.5 million people and around <strong>4 million horses</strong>. Horses are so important in Mongolian life that children often learn to ride very young. At the big summer festival called Naadam, kids as young as 5 race horses across the grasslands.",more:"Mongolian horses are small and tough. In winter they paw through snow to reach the grass underneath."},
+  {cat:"world",hook:"There is a town in Norway that gets no direct sunlight for about half the year.",isQ:false,answer:"Rjukan, Norway, sits deep in a valley between steep mountains. From late September to mid-March, the mountains block direct sunlight from reaching the town. In 2013, three large <strong>computer-controlled mirrors were placed on the mountainside</strong> to reflect sunlight down into the town square.",more:"The mirrors follow the Sun across the sky to keep a patch of the square, about 600 square meters, lit up."},
+  {cat:"world",hook:"Japan has a hotel that has been continuously operating for over 1,300 years.",isQ:false,answer:"Nishiyama Onsen Keiunkan in Yamanashi, Japan, was founded in 705 AD and has been run by the same family for <strong>52 generations</strong>. It holds the Guinness World Record for the oldest hotel in the world. It is a traditional hot spring inn, or ryokan.",more:"Japan has more very old companies than any other country. There's even a word, 'shinise,' for long-established family businesses that are respected because they have lasted so long."},
+  {cat:"world",hook:"The dot over a lowercase 'i' and 'j' has a name.",isQ:false,answer:"It's called a <strong>tittle</strong>. The word comes from the Latin 'titulus,' meaning a small stroke or point. The phrase 'jot or tittle' from the Bible refers to the smallest possible details — a jot being the smallest Hebrew letter, a tittle being a tiny mark.",more:""},
+  {cat:"world",hook:"More people speak Mandarin as a first language than any other language on Earth.",isQ:false,answer:"About <strong>940 million people</strong> speak Mandarin Chinese as their first language, more than any other language. Spanish is second for first-language speakers. English is the most spoken language overall when you count people who learned it as a second language.",more:"About 7,000 languages are spoken in the world today, and many are spoken by only a small number of people."},
+  // FOOD
+  {cat:"food",hook:"Strawberries are not actually berries. Bananas are.",isQ:false,answer:"Botanically, a berry grows from a single flower with one ovary, seeds embedded inside. By that definition <strong>bananas, avocados, and watermelons are berries</strong>. Strawberries aren't — they're accessory fruits. The kitchen word and the botany word don't match.",more:"Tomatoes, grapes, and cucumbers are also botanical berries."},
+  {cat:"food",hook:"The first farmed carrots were purple and yellow, not orange.",isQ:false,answer:"Wild carrots have pale, whitish roots. The first farmed carrots, grown in Central Asia over 1,000 years ago, were mostly purple and yellow. The <strong>orange carrot was developed by Dutch growers</strong> in the 1500s or 1600s, and it slowly became the carrot most people know.",more:"Orange carrots get their color from beta-carotene. Purple carrots get theirs from anthocyanins — the same pigment found in blueberries."},
+  {cat:"food",hook:"The most expensive spice in the world comes from a flower.",isQ:false,answer:"Saffron comes from the crocus flower. Each flower has only <strong>three thin red threads</strong> called stigmas, and they have to be picked by hand. It takes about 75,000 flowers to make one pound of saffron.",more:"Iran produces about 90% of the world's saffron. It has been cultivated for over 3,500 years — used as a dye, medicine, perfume, and food by ancient Egyptians, Greeks, and Romans."},
+  {cat:"food",hook:"Why does asparagus make your pee smell funny?",isQ:true,answer:"Asparagus contains a chemical called <strong>asparagusic acid</strong>. Your body breaks it down into smelly sulfur chemicals, and the smell can show up within 15 to 30 minutes. A large study found that more than half of people can't smell it at all, and that's linked to their genes.",more:"Benjamin Franklin joked about asparagus pee in a famously silly letter he wrote in 1781."},
+  {cat:"food",hook:"Priests once argued about whether drinking chocolate broke a religious fast.",isQ:false,answer:"When chocolate drinks reached Europe from Mexico in the 1500s, they became popular during Lent, a time of fasting. Church leaders argued for over a century about whether a cup of chocolate counted as food. In 1662, a cardinal settled it: <strong>liquids, including chocolate, don't break the fast</strong>.",more:"The Aztecs considered cacao a sacred gift from the god Quetzalcoatl. Cacao beans were valuable enough to be used as currency."},
+  {cat:"food",hook:"Apples, pears, and roses are all in the same plant family.",isQ:false,answer:"The rose family includes apples, pears, plums, cherries, peaches, apricots, almonds, and strawberries, as well as roses. Look closely and you'll see that apple blossoms and wild roses <strong>look very similar</strong>, each with five petals.",more:"The rose family is one of the most economically important plant families on Earth, valued for both food crops and flowers."},
+  {cat:"food",hook:"Pineapples were once so fancy that a Scottish lord built a building shaped like one.",isQ:false,answer:"When pineapples first reached Europe, they were rare and very hard to grow, so they became a symbol of wealth. Rich families built special heated greenhouses just to grow them. In the 1700s, the Earl of Dunmore in Scotland built a summer house topped with a <strong>giant stone pineapple</strong>. It still stands today.",more:"Pineapple shapes were carved onto gateposts and buildings as decorations. That's why you can still spot stone pineapples on many old buildings."},
+  {cat:"food",hook:"Ketchup was once sold as medicine.",isQ:false,answer:"In the 1830s, an American doctor named John Cook Bennett claimed tomatoes could help with stomach problems, and he shared recipes for tomato ketchup. Soon, pills made from 'tomato extract' were sold as cures. The <strong>tomato medicine craze faded within about 20 years</strong> when the pills were shown not to work.",more:"At the time, some Americans were nervous about tomatoes because they are related to poisonous plants like deadly nightshade. All the health claims helped make tomatoes popular as food."},
+  {cat:"food",hook:"The smell of fresh bread can put people in a good mood.",isQ:false,answer:"Studies show that pleasant smells, like baking bread, can <strong>lift people's mood and make them friendlier</strong>. Smell signals go straight to the parts of the brain that handle feelings and memories, without the relay stop that sight and hearing use.",more:"In one study at a shopping mall, people standing near bakeries and coffee shops were more likely to help a stranger who asked for change."},
+  // SPACE
+  {cat:"space",hook:"A day on Venus is longer than a year on Venus.",isQ:false,answer:"Venus rotates so slowly that one full rotation takes <strong>243 Earth days</strong>. But it only takes 225 Earth days to orbit the Sun — so Venus completes a full year before finishing a single day. Venus also spins backwards: the Sun rises in the west.",more:""},
+  {cat:"space",hook:"If the Sun were a basketball, Earth would be a tiny seed about 85 feet away.",isQ:false,answer:"The Sun is so huge that about <strong>1.3 million Earths</strong> could fit inside it. Shrink the Sun to the size of a basketball, and Earth becomes a seed about 2 millimeters wide, about 85 feet away. Neptune would be about half a mile away. The nearest star, Proxima Centauri, would be about 4,300 miles away, farther than New York to London.",more:""},
+  {cat:"space",hook:"A giant cloud in space contains the chemical that gives raspberries their flavor.",isQ:false,answer:"A huge cloud of gas and dust called Sagittarius B2, near the center of our galaxy, contains ethyl formate. On Earth, that chemical helps give <strong>raspberries their flavor and rum its smell</strong>. The cloud is about 150 light-years across.",more:"Scientists have found many carbon-based molecules in space. Studying them helps us learn where the ingredients for life might come from."},
+  {cat:"space",hook:"Neutron stars are so dense that a teaspoon would weigh a billion tons.",isQ:false,answer:"When a massive star explodes, its core can collapse into a neutron star — a city-sized object with more mass than our Sun. Atoms are crushed so completely that <strong>a teaspoon of neutron star material would weigh about a billion tons</strong> on Earth.",more:"Some neutron stars spin hundreds of times per second and send out regular radio pulses. When the first one was found in 1967, it was jokingly nicknamed 'Little Green Men 1.'"},
+  {cat:"space",hook:"There is a volcano on Mars about two and a half times taller than Mount Everest.",isQ:false,answer:"Olympus Mons on Mars is about 22 kilometers high, <strong>about two and a half times the height of Mount Everest</strong>. Its base is about the size of Arizona. It's the largest volcano known in our solar system.",more:"Olympus Mons is so wide and its slopes so gentle that if you stood on the summit, the base would be beyond the horizon. You could be on the mountain and not know it."},
+  {cat:"space",hook:"Astronauts' footprints on the Moon could last for millions of years.",isQ:false,answer:"The Moon has no air, no wind, and no rain. Without weather to wear them away, astronauts' footprints <strong>could last for millions of years</strong>. Mostly, only tiny bits of space rock hitting the surface will slowly erase them.",more:"A NASA spacecraft orbiting the Moon has photographed the paths Apollo astronauts walked, still visible decades later."},
+  {cat:"space",hook:"About 1.3 million Earths could fit inside the Sun, but some stars are far bigger.",isQ:false,answer:"The Sun holds <strong>99.8 percent of all the mass</strong> in our solar system. It's bigger than most stars in our galaxy, but it's tiny next to giant stars. The red giant Betelgeuse is hundreds of times wider than the Sun. If it sat where the Sun is, it would stretch past the orbit of Mars.",more:"Most stars in our galaxy are small, dim red dwarfs, much smaller than the Sun."},
+  // BODY
+  {cat:"body",hook:"Your stomach gets a completely new lining every 3 to 5 days.",isQ:false,answer:"Your stomach makes strong acid to break down food and kill germs. To protect itself, it keeps <strong>replacing the cells of its inner lining</strong>, which also make a slimy layer of mucus. An ulcer is a sore that can form when that protective layer gets damaged.",more:"Different parts of your body renew at different speeds. Red blood cells last about 120 days, your outer skin renews in about a month, and your skeleton takes about 10 years. Most of your brain cells stay with you your whole life."},
+  {cat:"body",hook:"Why do we cry when we're sad — and also when we're happy?",isQ:true,answer:"As far as scientists know, <strong>humans are the only animals that cry because of feelings</strong>. Other animals make tears to keep their eyes clean, but not because they're sad or happy. Many scientists think emotional crying helps us show others we need comfort.",more:"Why we cry when we're happy is still a puzzle. One idea is that very strong feelings of any kind can bring on tears."},
+  {cat:"body",hook:"Goosebumps are a leftover from when we had thick fur.",isQ:false,answer:"When you're cold or startled, tiny muscles pull each hair upright, making goosebumps. In furry animals this <strong>traps a layer of warm air</strong> or makes them look bigger. Humans have much thinner body hair now, but the reflex stayed.",more:"Some people get goosebumps from music. One study found these people have more connections between the brain's hearing areas and its feeling areas."},
+  {cat:"body",hook:"Your bones are continuously being broken down and rebuilt.",isQ:false,answer:"Bone is living tissue, constantly remodeled. Specialized cells called osteoclasts <strong>dissolve old bone</strong> while osteoblasts build new bone in its place. Your entire skeleton is replaced approximately every 10 years.",more:"This is why nutrition matters throughout life, not just childhood. Astronauts lose bone mass in space because the skeleton stops getting the mechanical stress it needs to trigger rebuilding."},
+  {cat:"body",hook:"A single smell can instantly transport you back to a memory from years ago.",isQ:false,answer:"Smell is the only sense that connects directly to the brain's memory and emotional centers <strong>without passing through the thalamus</strong> — the brain's relay station. Every other sense is processed there first. This direct connection is why a scent can trigger a vivid memory or strong emotion before you have even consciously identified what you are smelling.",more:"Your nose has about 400 kinds of smell sensors that work together to tell apart an enormous number of scents. Memories brought back by smells often feel especially emotional."},
+  {cat:"body",hook:"Your mouth is home to hundreds of kinds of germs.",isQ:false,answer:"Your mouth hosts about <strong>700 kinds of tiny living things</strong>, mostly bacteria, plus some fungi and viruses. Most are harmless or even helpful, but some cause cavities and gum disease.",more:"Bacteria in your mouth form biofilms — organized communities with division of labor. Dental plaque is a biofilm. When you brush, you're dismantling these tiny cities."},
+  {cat:"body",hook:"Your brain uses about 20% of your body's energy — despite being only 2% of your weight.",isQ:false,answer:"The brain is metabolically expensive. Even at rest it consumes roughly <strong>20% of the oxygen and calories</strong> your body uses. Thinking hard doesn't significantly increase this — the brain burns at roughly the same rate whether you're solving equations or daydreaming.",more:"That's partly why being hungry can make it harder to think, and can even make people grumpy."},
+  // ETIQUETTE
+  {cat:"etiquette",hook:"One popular story says clinking glasses started as proof you weren't poisoning someone.",isQ:false,answer:"The story goes that in Renaissance Europe, clinking hard enough would splash liquid between cups — if you were willing to mix drinks, you presumably hadn't poisoned yours. It's a compelling legend, though <strong>historians can't confirm it as the true origin</strong>. Whatever its source, the gesture of trust stuck.",more:"In Germany, it's polite to look people in the eye when you clink glasses."},
+  {cat:"etiquette",hook:"Why do we shake hands?",isQ:true,answer:"The most popular theory is that the handshake started as a <strong>sign of peace</strong>, since an open right hand showed you weren't holding a weapon. Nobody knows for sure. Ancient Greek carvings from about 2,500 years ago show people shaking hands.",more:"People greet differently around the world: bowing in Japan, cheek kisses in France and Spain, and the hongi in Māori tradition, where two people press their noses and foreheads together."},
+  {cat:"etiquette",hook:"In Japan, slurping your noodles is perfectly polite.",isQ:false,answer:"In Japan, slurping noodles like ramen and soba is normal and shows you're <strong>enjoying your food</strong>. Slurping also cools the hot noodles on the way in. The Western rule against noisy eating isn't the same everywhere.",more:""},
+  {cat:"etiquette",hook:"In many cultures, using your left hand to eat or give things is considered rude.",isQ:false,answer:"In much of the Middle East, South Asia, and parts of Africa, the left hand is traditionally reserved for personal hygiene. Using it to <strong>hand someone food or a gift</strong> is considered disrespectful.",more:""},
+  {cat:"etiquette",hook:"In many Asian countries, it is rude to write someone's name in red ink.",isQ:false,answer:"In China, Japan, Korea, and other East Asian cultures, writing a person's name in red is associated with <strong>death and bad fortune</strong> — historically, names were written in red on death records and gravestones. Giving someone a card or document with their name in red ink can cause genuine offense.",more:"Color symbolism varies enormously by culture. White is associated with mourning in many Asian cultures, while black is the color of mourning in Western ones. Purple was once the color of royalty in Europe because purple dye was extraordinarily expensive."},
+  {cat:"etiquette",hook:"In Japan, tipping isn't expected, and it can even cause confusion.",isQ:false,answer:"In Japan, leaving a tip isn't expected, and staff may politely refuse it. Great service is simply part of the job. This idea of wholehearted hospitality is called <strong>'omotenashi'</strong>.",more:"Tipping customs vary a lot. In the United States it's expected at restaurants, while in many other countries it's small or optional. These differences surprise travelers everywhere."},
+  // LANGUAGE
+  {cat:"language",hook:"The word 'salary' is connected to the Latin word for salt.",isQ:false,answer:"The Latin word 'salarium' — related to 'sal,' meaning salt — referred to allowances connected to salt, which was essential for preserving food before refrigeration. Our word <strong>'salary' descends from this root</strong>. The phrase 'worth his salt' comes from the same origin.",more:"Salt shaped history. Gandhi's 1930 Salt March protested a British tax on it. Venice became wealthy through salt trading."},
+  {cat:"language",hook:"The English word 'nice' used to mean 'foolish.'",isQ:false,answer:"When 'nice' entered English in the 13th century it meant <strong>foolish or ignorant</strong> — from the Latin 'nescius.' Over centuries it shifted to mean 'precise,' then 'careful,' then 'pleasant.' It has almost completely reversed its original meaning.",more:"Many words have drifted this way. 'Awful' once meant 'inspiring awe.' 'Silly' once meant 'blessed.' 'Naughty' originally meant 'having nothing' — destitute."},
+  {cat:"language",hook:"In many unrelated languages, the word for 'mother' has an 'm' sound.",isQ:false,answer:"Swahili 'mama,' Mandarin 'māma,' Arabic 'umm,' Quechua 'mama,' and English 'mother' come from languages that aren't closely related, yet they all have an <strong>'m' sound</strong>. Linguists think the reason is that 'm' is one of the first sounds babies can make, just by closing their lips.",more:"Words for father often use 'p,' 'b,' 'd,' or 't' sounds, which are also among babies' earliest sounds, like 'papa' and 'dada.'"},
+  {cat:"language",hook:"Sign languages are complete, fully expressive languages — not just hand signals for spoken words.",isQ:false,answer:"Sign languages are not translations of spoken languages — they are <strong>independent languages</strong> with their own grammar, syntax, and vocabulary, developed organically by deaf communities. American Sign Language and British Sign Language are mutually unintelligible, despite both countries speaking English.",more:"Sign languages have all the complexity of spoken ones — poetry, jokes, puns, and regional dialects. They activate the same language regions of the brain as spoken language. Linguists classify them as full natural languages."},
+  {cat:"language",hook:"There's a language whose speakers say north, south, east, and west instead of left and right.",isQ:false,answer:"Speakers of Guugu Yimithirr, an Aboriginal language from northern Australia, describe where things are using <strong>compass directions</strong>. Instead of 'the cup is on your left,' they might say 'the cup is to the north of you.'",more:"Speakers are known for an amazing sense of direction. They always seem to know which way is north. And English got the word 'kangaroo' from this language."},
+  // NATURE
+  {cat:"nature",hook:"The Amazon rainforest produces its own rain.",isQ:false,answer:"The Amazon doesn't just get rain, it helps make it. Trees release water vapor through their leaves, which forms clouds that rain back onto the forest. Huge streams of this moist air, called <strong>'flying rivers,'</strong> carry water across South America.",more:"A large share of the Amazon's rain is water that has already cycled through the forest. If too much forest is cut down, scientists worry big parts of South America could get much drier."},
+  {cat:"nature",hook:"There are more trees on Earth than stars in the Milky Way.",isQ:false,answer:"A 2015 study estimated there are approximately <strong>3 trillion trees</strong> on Earth. The Milky Way contains an estimated 100 to 400 billion stars. So Earth has roughly 7 to 30 times more trees than our galaxy has stars.",more:"Despite this, we have lost roughly 46% of Earth's trees since humans began farming and clearing land. The 3 trillion figure is already down from an estimated 5.6 trillion before human civilization."},
+  {cat:"nature",hook:"The Earth's core is as hot as the surface of the Sun.",isQ:false,answer:"The Earth's inner core is about <strong>5,200 degrees Celsius or more</strong>, roughly as hot as the surface of the Sun. It's under so much pressure that it stays solid anyway. The outer core is liquid iron and nickel, and its swirling makes Earth's magnetic field.",more:"Earth's magnetic field makes compasses work and helps shield us from the Sun's radiation. Mars lost its magnetic field long ago, and the solar wind has stripped away much of its air."},
+  {cat:"nature",hook:"A single teaspoon of healthy soil can hold up to a billion bacteria.",isQ:false,answer:"Healthy soil is full of life. One teaspoon can hold <strong>100 million to 1 billion bacteria</strong>, plus thousands of tiny protozoa, dozens of tiny worms called nematodes, and threads of fungi. Soil isn't just dirt, it's a busy living world.",more:"Scientists think most of the kinds of tiny living things in soil haven't been named yet. The ground beneath your feet is one of the least explored places on Earth."},
+  {cat:"nature",hook:"Caves can contain clouds.",isQ:false,answer:"Hang Son Doong in Vietnam is one of the biggest caves on Earth. Parts of its roof have collapsed, letting in light and air, and the cave has <strong>its own weather, including clouds</strong> that form inside it. It even has a jungle growing inside.",more:"Some of its passages are big enough to fit a 40-story building. It was found by a local man around 1990, and explorers first went deep inside in 2009."},
+  {cat:"nature",hook:"Some rivers flow backward for a while.",isQ:false,answer:"Near the ocean, a rising tide can push a wave called a <strong>tidal bore</strong> up a river, against the current, so the water runs backward for a while. The Qiantang River in China has one of the world's biggest bores, with waves several meters high rushing upstream.",more:"The Amazon River also experiences a tidal bore called the 'pororoca,' which creates a wave that surfers have ridden for over 30 minutes at a time — the longest surfable wave in the world."},
+  {cat:"nature",hook:"Glacier ice can glow bright blue, and it isn't reflecting the sky.",isQ:false,answer:"Ice soaks up a tiny bit of red light. In thick, dense glacier ice with few air bubbles, light travels a long way through the ice, so the red gets absorbed and mostly <strong>blue light is left</strong>. That's what gives glaciers their deep blue glow.",more:"New, bubbly ice looks white because the bubbles bounce all colors of light back out. Old, packed-down ice with fewer bubbles looks the bluest."},
+  {cat:"nature",hook:"The Sahara Desert was green and full of lakes about 10,000 years ago.",isQ:false,answer:"During a time called the Green Sahara, much of the Sahara was covered in grasslands, rivers, and lakes. <strong>Hippos lived where sand dunes are now</strong>. Rock paintings in the Sahara show giraffes and cattle. The change came from a slow wobble in Earth's orbit that changed how much summer sunshine North Africa got.",more:"The Green Sahara ended around 5,000 years ago. Some researchers think people moving away from the drying land helped Egypt's civilization grow along the Nile."},
+  {cat:"nature",hook:"Waterfalls can flow upward.",isQ:false,answer:"Very strong winds can blow a waterfall's water back up into the air. It happens at <strong>Kinder Downfall in England</strong>, where strong winds from the west can send the water shooting upward instead of falling.",more:"People have filmed wind-blown 'upside-down' waterfalls in other windy places around the world too."},
+  // INVENTIONS
+  {cat:"inventions",hook:"The microwave oven was invented by accident when a chocolate bar melted in someone's pocket.",isQ:false,answer:"As the story goes, in about 1945, engineer Percy Spencer was working with radar equipment at a company called Raytheon when he noticed a candy bar in his pocket had melted. He was standing near a <strong>magnetron, a radar part</strong> that makes microwaves. He tried popcorn kernels next, then an egg, and soon helped invent the microwave oven.",more:"The first microwave oven, the Radarange, was almost 6 feet tall and weighed about 750 pounds. At first, it was used only in places like restaurants and ships."},
+  {cat:"inventions",hook:"The World Wide Web and the Internet are not the same thing.",isQ:false,answer:"The Internet is the global network of connected computers — the physical and digital infrastructure. The <strong>World Wide Web is just one service that runs on top of it</strong> — the system of websites and links invented by Tim Berners-Lee in 1989. Email, file transfer, and video calls also run on the Internet but are not the Web.",more:"Tim Berners-Lee invented the Web while working at CERN, a science lab in Switzerland. In 1993, CERN made the Web's software free for anyone to use, which helped it spread around the world."},
+  {cat:"inventions",hook:"Post-it Notes were invented because of a failed attempt to make a super-strong glue.",isQ:false,answer:"In 1968, Spencer Silver at 3M was trying to develop a very strong adhesive. He created one that was <strong>weak, reusable, and left no residue</strong> — a failure by his original measure. It sat unused for years until a colleague, Art Fry, thought of using it for bookmarks that wouldn't fall out of his hymn book. Post-it Notes were born.",more:"Post-it Notes are now one of the best-selling office products in the world. Spencer Silver spent years trying to convince 3M that his failed glue was useful before the right application was found."},
+  {cat:"inventions",hook:"The first computer bug was an actual bug.",isQ:false,answer:"In 1947, the team running the Harvard Mark II computer, which included Grace Hopper, found a <strong>moth stuck in one of its switches</strong>. They taped it into their logbook with the note 'First actual case of bug being found.' The joke worked because engineers were already calling glitches 'bugs.'",more:"Engineers like Thomas Edison used 'bug' for a glitch way back in the 1870s. Grace Hopper went on to create one of the first compilers, which turns human-written code into computer instructions, and became a US Navy admiral."},
+  {cat:"inventions",hook:"Bubble wrap was originally invented as wallpaper.",isQ:false,answer:"In 1957, engineers Alfred Fielding and Marc Chavannes sealed two shower curtains together, trapping air bubbles between them. They hoped to sell it as a <strong>textured wallpaper</strong>. That flopped, and so did selling it as greenhouse insulation. Then IBM started using it to protect computers during shipping.",more:"There's even a Bubble Wrap Appreciation Day, held on the last Monday of January."},
+  {cat:"inventions",hook:"The flushing toilet was not invented by Thomas Crapper.",isQ:false,answer:"Thomas Crapper was a real plumber in Victorian England who improved toilets and held several patents, but the flushing toilet came much earlier. In 1596, Sir John Harington described a <strong>flushing toilet he built</strong>, and Queen Elizabeth I had one too. Crapper's name sounding like slang is just a funny coincidence.",more:"Archaeological evidence shows flush toilets existed in ancient civilizations — the Indus Valley Civilization had sophisticated sewage systems around 2500 BC, and ancient Minoan palaces on Crete had flushing toilets around 1700 BC."},
+  {cat:"inventions",hook:"The first mechanical clocks had no minute hand.",isQ:false,answer:"The first mechanical clocks, built in Europe in the 1300s, had only an hour hand. They weren't accurate enough for a minute hand to be useful. Minute hands became common in the late 1600s, after clocks got much more accurate. In 1787, Levi Hutchins of New Hampshire built himself an alarm clock that could only ring at <strong>4 AM</strong>, the time he wanted to wake up, and he never patented it.",more:"The standardization of time to the minute is a surprisingly recent development. For most of history, life was organized around sunrise, sunset, and the hour — not the minute."},
+  {cat:"inventions",hook:"Velcro was invented by a man who studied the burrs stuck to his dog's fur.",isQ:false,answer:"In 1941, Swiss engineer George de Mestral went for a walk with his dog. Back home, he found <strong>burrs stuck to his pants and his dog's fur</strong>. Under a microscope he saw tiny hooks that caught on loops of fabric. He spent years developing a hook-and-loop fastener, which became Velcro.",more:"NASA adopted Velcro enthusiastically for the space program, which helped popularize it. The name Velcro comes from the French 'velours' (velvet) and 'crochet' (hook)."},
+  {cat:"inventions",hook:"One of the earliest video games was played on an oscilloscope in 1958.",isQ:false,answer:"Physicist William Higinbotham created 'Tennis for Two' in 1958 at Brookhaven National Laboratory in New York. It was a simple tennis game shown on an <strong>oscilloscope screen</strong>. He came up with it to make the lab's visitor day more fun. It's one of the earliest known electronic games.",more:"Higinbotham was also a nuclear physicist who helped build the atomic bomb. He later became a prominent advocate for nuclear arms control, founding the Federation of American Scientists."},
+  {cat:"inventions",hook:"Eyeglasses were used for about 300 years before anyone could explain how they worked.",isQ:false,answer:"The first eyeglasses appeared in Italy around 1290. But scientists didn't understand how the eye focuses light, and so <strong>why lenses fix blurry vision</strong>, until the early 1600s, when Johannes Kepler explained it.",more:"Aspirin was used for about 70 years before scientists figured out how it works. Often people discover that something works long before they understand why."},
+  // MEDICINE
+  {cat:"medicine",hook:"Doctors used to taste their patients' urine to diagnose illness.",isQ:false,answer:"For centuries, doctors examined patients' urine to look for illness. They checked its color and smell, and <strong>sometimes even tasted it</strong>. Sweet-tasting urine was a sign of what we now call diabetes mellitus. 'Mellitus' comes from the Latin word for honey-sweet.",more:"Diabetic urine really does contain sugar. Today, a quick test strip does the job instead."},
+  {cat:"medicine",hook:"The first successful vaccine was created by a country doctor who noticed milkmaids didn't get smallpox.",isQ:false,answer:"In 1796, English country doctor Edward Jenner tested an old belief: that milkmaids who caught cowpox, a mild disease, didn't catch smallpox, a deadly one. He gave a boy <strong>cowpox, then exposed him to smallpox</strong>. The boy didn't get sick. Jenner's work led to vaccination.",more:"Smallpox killed hundreds of millions of people throughout history. Thanks to vaccination, it became the first — and still the only — human disease to be completely eradicated. The last natural case occurred in 1977."},
+  {cat:"medicine",hook:"Surgeons used to operate at high speed to minimize pain — before anesthesia.",isQ:false,answer:"Before anesthesia arrived in the 1840s, patients were awake during surgery. Surgeons were prized for speed, and a skilled surgeon like Robert Liston could <strong>remove a leg in just a few minutes</strong> to cut down on pain and shock.",more:"The introduction of ether anesthesia in 1846 transformed surgery completely. For the first time, surgeons could take their time, which enabled far more complex and careful operations."},
+  {cat:"medicine",hook:"One of the most important medical discoveries ever was made because a scientist forgot to clean his petri dishes before vacation.",isQ:false,answer:"In 1928, Alexander Fleming left some dishes of bacteria in his lab while he went on vacation. When he came back, he noticed mold growing on one dish, and the bacteria <strong>around the mold had died</strong>. That mold was Penicillium. Fleming had discovered penicillin, which went on to save millions of lives.",more:"Fleming had spent years studying germ-killing substances, so he knew what he was seeing. As the scientist Louis Pasteur said, 'Chance favors the prepared mind.'"},
+  {cat:"medicine",hook:"Blood types were only discovered in 1901 — before that, blood transfusions often killed people and doctors didn't know why.",isQ:false,answer:"Doctors tried blood transfusions as early as the 1600s, often with deadly results they couldn't explain. In 1901, Karl Landsteiner discovered that <strong>human blood comes in different types</strong>. Mixing the wrong types can cause a dangerous reaction.",more:"Early transfusions were so risky that France banned them in the 1600s. Landsteiner's discovery made safe transfusions possible and won him the Nobel Prize in 1930."},
+  {cat:"medicine",hook:"Your appendix may not be useless after all.",isQ:false,answer:"The appendix was long thought to be a useless leftover. Now some scientists think it may be a <strong>safe hideout for helpful gut bacteria</strong>, ready to restock your gut after a bad stomach bug. It also has immune tissue that helps watch over gut germs. Scientists are still studying how much it matters.",more:"An appendix has evolved separately at least 30 times in different mammals, which hints that it's useful for something."},
+  {cat:"medicine",hook:"Medicines made to fight malaria now help treat lupus.",isQ:false,answer:"During World War II, millions of soldiers took an anti-malaria drug called quinacrine. Doctors noticed that some people with lupus and arthritis seemed to get better while taking it. Related drugs were then <strong>carefully tested</strong>, and one of them, hydroxychloroquine, is now a standard lupus treatment.",more:"Penicillin and X-rays were also discovered when someone noticed something unexpected and was curious enough to ask why."},
+  {cat:"medicine",hook:"Leeches are still used in modern medicine.",isQ:false,answer:"Medical leeches are cleared by the FDA as medical devices and are used in hospitals today, mainly after <strong>reattachment surgeries</strong>. When a finger or ear is sewn back on, tiny veins are hard to reconnect, so blood can pool and harm the tissue. Leeches draw out that extra blood and help keep the area healthy while new veins grow.",more:"Leech spit contains hirudin, a powerful natural blood thinner. Scientists studied it to help make blood-thinning medicines."},
+  {cat:"medicine",hook:"Tooth decay is one of the most common diseases in all of human history.",isQ:false,answer:"Cavities are one of the most common health problems in the world today, and they've been found in ancient Egyptian mummies and medieval skeletons too. Before modern dentistry, a <strong>bad tooth infection could spread</strong> and become life-threatening.",more:"Tooth decay became much more common as sugar became cheap and plentiful. Studies of old skeletons show that people from the Middle Ages generally had fewer cavities than people from the 1800s."},
+  // ARCHITECTURE
+  {cat:"architecture",hook:"The Great Pyramid of Giza was the tallest structure in the world for 3,800 years.",isQ:false,answer:"Built around 2560 BC, the Great Pyramid stood 146 meters tall and held the record as the world's tallest structure for <strong>almost four millennia</strong> — until Lincoln Cathedral in England was completed around 1311 AD. No human structure held a record for longer.",more:"The Great Pyramid's base is amazingly precise. Its four sides are almost exactly the same length, differing by only a few inches."},
+  {cat:"architecture",hook:"The Eiffel Tower leans away from the Sun.",isQ:false,answer:"Metal grows a little when it heats up. On a sunny day, the side of the Eiffel Tower facing the Sun warms and grows more than the shady sides, so <strong>the top leans away from the Sun</strong>. As the Sun moves across the sky, the top traces a curved path about 15 centimeters across. Heat also makes the whole tower a tiny bit taller.",more:"Thermal expansion is a major consideration in all large engineering projects. Bridges have expansion joints — the small gaps you feel when driving — specifically to allow the structure to grow and shrink without buckling."},
+  {cat:"architecture",hook:"Some Roman concrete has survived 2,000 years in seawater.",isQ:false,answer:"Ancient Roman harbor concrete has lasted 2,000 years in the sea. Scientists found that when seawater soaked into the volcanic ash Romans mixed in, it formed new minerals that <strong>made the concrete tougher over time</strong>.",more:"Researchers are studying Roman recipes to help make modern concrete last longer."},
+  {cat:"architecture",hook:"The Great Wall of China is not one wall.",isQ:false,answer:"The Great Wall is not a single continuous structure — it is a <strong>series of walls, fortifications, and barriers</strong> built by different Chinese states and dynasties over about 2,000 years. The various sections don't all connect and were built using different materials including stone, brick, tamped earth, and wood.",more:"The most photographed sections, near Beijing, were built during the Ming Dynasty (1368–1644) and represent only a portion of the total. Much of the earlier wall has crumbled or been absorbed back into the landscape."},
+  {cat:"architecture",hook:"Cologne Cathedral in Germany took 632 years to finish.",isQ:false,answer:"Cologne Cathedral was begun in 1248. Work stopped in 1473 with the building unfinished and a wooden crane left on top of one tower for about 400 years. Work started again in the 1800s, and the cathedral was <strong>finally completed in 1880</strong>, 632 years after it began.",more:"Long building times were normal for big medieval cathedrals. Many workers knew they would never see the finished building."},
+  {cat:"architecture",hook:"Ancient Greek temples were originally painted in vivid colors.",isQ:false,answer:"The white marble temples we picture from ancient Greece were once <strong>painted in bright reds, blues, yellows, and greens</strong>. Scientists have found traces of paint on the Parthenon's carvings. Over 2,500 years, most of the paint wore away, leaving bare stone.",more:"Later artists and architects thought ancient Greece was all white marble, and that idea shaped lots of buildings and statues in Europe and America."},
+  {cat:"architecture",hook:"The Leaning Tower of Pisa was leaning before it was even finished.",isQ:false,answer:"Building on the Tower of Pisa began in 1173. After just a few floors were built, the soft ground on one side was sinking and the tower had started to tilt. Work was <strong>paused for nearly a century</strong>, which gave the soil time to settle and firm up.",more:"From 1990 to 2001, engineers carefully removed soil from under the high side, reducing the lean from about 5.5 degrees to about 4 degrees. They expect it to stay stable for at least 200 years."},
+  {cat:"architecture",hook:"Skyscrapers sway in the wind — by design.",isQ:false,answer:"Tall buildings are built to bend a little in the wind instead of standing perfectly stiff. In a very strong wind, the top of the Empire State Building can move about <strong>1.5 inches</strong>. Newer, thinner skyscrapers can sway much more. Bending a little helps them handle the wind's push.",more:"Some skyscrapers use a 'tuned mass damper' — an enormous ball or pendulum suspended near the top that swings opposite to the building's movement, counteracting the sway. Taipei 101 has a famous 660-tonne golden ball visible to visitors."},
+  // SPORTS
+  {cat:"sports",hook:"The marathon distance of 26.2 miles was standardized because of a royal family.",isQ:false,answer:"The original marathon at the first modern Olympics in 1896 was about 24.8 miles. At the 1908 London Olympics, the race was adjusted so it could start at <strong>Windsor Castle and finish in front of the royal box</strong> at the Olympic stadium. That distance — 26 miles 385 yards — was eventually standardized for all marathons.",more:"The legend that the marathon commemorates the run of Pheidippides from Marathon to Athens is largely mythological — the historical record is murky and the distance in the legend doesn't match the race distance in any case."},
+  {cat:"sports",hook:"Golf balls used to be smooth — golfers discovered the dimples by accident.",isQ:false,answer:"In the 1800s, golf balls were made smooth. Golfers noticed that old, scuffed balls <strong>flew farther</strong> than new ones, so they started roughing up their balls on purpose. Scientists later figured out why: bumps help air hug the ball, which reduces drag. Modern balls have about 300 to 500 dimples.",more:"A smooth golf ball of the same size would travel only about half as far as a dimpled one. The aerodynamics of golf ball dimples are still studied and refined today."},
+  {cat:"sports",hook:"The Olympic Games of ancient Greece included events no modern Olympics has ever featured.",isQ:false,answer:"The ancient Olympics included chariot racing, a race in full armor, and the <strong>pankration</strong> — an almost unrestricted combat sport combining wrestling and boxing where only biting and eye-gouging were technically banned. Winners became national heroes and were showered with wealth.",more:"Only free Greek men could compete, and married women weren't even allowed to watch. The Games ran for more than 1,000 years and are traditionally said to have ended in 393 AD under the Roman Emperor Theodosius I."},
+  {cat:"sports",hook:"Chess was invented in India, not Europe.",isQ:false,answer:"Chess originated in India around the 6th century AD as a game called <strong>chaturanga</strong>, which meant 'four divisions of the military' — infantry, cavalry, elephants, and chariots, reflected in the pieces. It spread to Persia, then to the Arab world, and then to Europe, where the rules evolved into the modern game.",more:"The queen piece was originally a male advisor ('vizier' in Persian chess) with very limited movement. The powerful queen we know today only emerged in late 15th century Europe — probably influenced by the power of Queen Isabella of Spain, though historians debate this."},
+  {cat:"sports",hook:"At the 1904 Olympics, the first runner to finish the marathon had ridden part of the way in a car.",isQ:false,answer:"At the 1904 St. Louis Olympics, Fred Lorz crossed the finish line first and was celebrated, until people learned he had <strong>ridden in a car for about 11 miles</strong> after getting cramps. The win went to Thomas Hicks, whose helpers gave him a mix of brandy, egg whites, and a small amount of a poison called strychnine as a 'boost.' That was allowed back then, though it's dangerous.",more:"The 1904 Olympics were chaotic. Many events were poorly organized, and only about a dozen countries sent athletes."},
+  {cat:"sports",hook:"Tennis scoring — 15, 30, 40 — makes no logical sense, and nobody is sure why.",isQ:false,answer:"Tennis uses the scoring sequence 15, 30, 40 — which skips 45. The most widely accepted theory is that it derives from a medieval clock face, where quarters (15, 30, 45) represented points, and 45 was shortened to 40 for quick pronunciation. But <strong>no one knows for certain</strong> and historians continue to debate it.",more:"Deuce and advantage also have obscure origins. 'Deuce' may come from the French 'à deux' — meaning both players need two more points. Tennis vocabulary is full of French influence because the game was popular in France before England."},
+  {cat:"sports",hook:"The first basketball hoops were actual peach baskets — with the bottom still in.",isQ:false,answer:"When James Naismith invented basketball in 1891, he nailed <strong>peach baskets</strong> to the balcony of a gym. The bottoms were still in, so after every basket someone had to get the ball out. It was years before open-bottomed nets took over.",more:"Naismith was given two weeks to invent an indoor game for winter. He wrote 13 original rules. Basketball is now played all over the world."},
+  {cat:"sports",hook:"The United States has won the most Olympic gold medals, but tiny Liechtenstein wins for medals per person.",isQ:false,answer:"Liechtenstein has only about 40,000 people, yet it has won <strong>more Olympic medals per person</strong> than almost any other country, nearly all in skiing. The country is so small it has no army and no airport.",more:"Looking at medals per person makes some countries' strengths stand out, like Jamaica in sprinting and Norway in winter sports."},
+  // EXPLORATION
+  {cat:"exploration",hook:"The first person to sail around the world alone was not who you think.",isQ:false,answer:"Ferdinand Magellan led the first voyage around the world, but he died in the Philippines partway through, and his crew finished the trip. The first person to <strong>sail around the world alone</strong> was Joshua Slocum, a Canadian-born American sailor, who did it from 1895 to 1898 in a small boat called the Spray.",more:"Magellan's expedition (1519–1522) was still a monumental achievement — the first crossing of the Pacific by Europeans and the first circumnavigation of the globe by any expedition, even if the captain didn't survive it."},
+  {cat:"exploration",hook:"Old maps almost never actually said 'Here be dragons.'",isQ:false,answer:"The Latin phrase for 'here are dragons' is known from only <strong>two old globes</strong> from the early 1500s, not from paper maps. But mapmakers really did fill unknown waters with drawings of sea monsters and giant serpents.",more:"One famous map from 1539, the Carta Marina, shows the seas near Scandinavia crowded with sea monsters."},
+  {cat:"exploration",hook:"The Vikings reached North America 500 years before Columbus.",isQ:false,answer:"Norse explorers from Greenland, like Leif Erikson's crew in the old sagas, reached North America around 1000 AD. The remains of a <strong>Norse settlement at L'Anse aux Meadows</strong> in Newfoundland, Canada, were dug up in the 1960s. Tree rings later showed Norse visitors cut wood there in the year 1021.",more:"Columbus's famous 1492 voyage came almost 500 years later, and he never reached the North American mainland."},
+  {cat:"exploration",hook:"The deepest point in the ocean is deeper than Mount Everest is tall.",isQ:false,answer:"The Mariana Trench's Challenger Deep reaches about 11 kilometers below sea level. Mount Everest is about 8.85 kilometers tall. If Everest were placed in the Challenger Deep, it would be <strong>covered by more than 2 kilometers of water</strong>.",more:"We have better maps of the Moon's surface than of our own ocean floor. Only about a quarter of the seafloor has been mapped in detail."},
+  {cat:"exploration",hook:"Polynesian navigators crossed the Pacific without instruments — using stars, waves, and birds.",isQ:false,answer:"The Polynesian people settled islands across the vast Pacific — from Hawaii to New Zealand to Easter Island — using no compasses or maps. They navigated by <strong>memorizing star paths, reading ocean swells, watching bird behavior, and feeling wave patterns</strong> beneath their canoes. This represents one of the greatest feats of navigation in human history.",more:"Navigators watched how ocean swells bend and bounce around islands they couldn't see yet. In 1976, the canoe Hōkūleʻa sailed from Hawaii to Tahiti using these traditional skills, helping bring them back to life."},
+  {cat:"exploration",hook:"The first expedition to reach the South Pole won a race, and the losing team died on the way back.",isQ:false,answer:"In 1911, two teams raced to be first to the South Pole. Norwegian Roald Amundsen got there on December 14 and returned safely. British explorer Robert Falcon Scott arrived 34 days later and found a Norwegian flag already there. <strong>Scott and all four of his companions died</strong> on the way back. The last three died in their tent only 11 miles from a supply depot.",more:"The two expeditions are still studied today. Amundsen used sled dogs and planned with extra supplies. Scott counted on ponies and motor sledges that failed in the cold, and his team ended up pulling their own sledges."},
+  {cat:"exploration",hook:"The highest mountain on Earth, measured from its base, is not Everest.",isQ:false,answer:"Mount Everest is the highest point above sea level. But measured from base to summit, the tallest mountain on Earth is <strong>Mauna Kea in Hawaii</strong> — most of which is underwater. Its total height from the ocean floor to its peak is about 10,210 meters, compared to Everest's 8,849 meters above sea level.",more:"A third measure — farthest point from Earth's center — goes to Mount Chimborazo in Ecuador. Because the Earth bulges at the equator, Chimborazo's summit is actually 6,384 kilometers from Earth's center, compared to Everest's 6,382 kilometers. The Earth is not a perfect sphere."},
+  {cat:"exploration",hook:"Christopher Columbus never set foot on the North American mainland.",isQ:false,answer:"Columbus made four voyages to the Americas between 1492 and 1504 but landed in the Caribbean, Central America, and South America — <strong>never the North American mainland</strong>. He believed until his death that he had reached Asia. The continent was later named after Amerigo Vespucci, who recognized it as a previously unknown landmass.",more:"English explorer John Cabot reached the coast of North America in 1497. Columbus's voyages, though, started lasting contact between Europe and the Americas, which changed the world."},
+  {cat:"exploration",hook:"The Amazon River used to flow the other way.",isQ:false,answer:"Millions of years ago, the Amazon flowed west, toward the Pacific Ocean. As the Andes Mountains slowly rose, they blocked its path, and eventually the river <strong>turned around to flow east into the Atlantic</strong>, the way it does today. Scientists found clues in old rocks and river sediments.",more:"The Amazon carries more water than any other river on Earth, about a fifth of all the river water flowing into the oceans. In the rainy season, parts of it can be miles wide."},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let currentFacts   = [];
+let currentIndex   = 0;
+let transitioning  = false;
+let questionBank   = [];   // { id, text, wonderIndex, answeredId, followupOf, followupOfText }
+let answersBank    = [];   // { id, questionId, questionText, wonderIndex, answerText, followupOf, followupOfText }
+let answerViewIdx  = 0;
+let answerFirstView = false; // true = show one-at-a-time flow for newly fetched answers
+let newAnswerIds = []; // IDs of answers just fetched, for first-view flow
+
+const catLabels = { animals:'Animals', history:'History', science:'Science', world:'World', etiquette:'Etiquette', food:'Food', space:'Space', body:'Human Body', language:'Language', nature:'Nature & Earth', inventions:'Inventions', medicine:'Medicine', architecture:'Architecture', sports:'Sports & Games', exploration:'Exploration' };
+const hookIcons  = { animals:'🐾', history:'📜', science:'🔬', world:'🌍', etiquette:'🤝', food:'🍽', space:'✦', body:'❤', language:'💬', nature:'🌿', inventions:'💡', medicine:'🩺', architecture:'🏛', sports:'🏅', exploration:'🧭' };
+
+function load() {
+  // Version key ensures old data from previous downloads is wiped cleanly
+  const DATA_VERSION = 'v2';
+  if (localStorage.getItem('mw_version') !== DATA_VERSION) {
+    localStorage.removeItem('mw_questions');
+    localStorage.removeItem('mw_answers');
+    localStorage.setItem('mw_version', DATA_VERSION);
+  }
+  try { questionBank = JSON.parse(localStorage.getItem('mw_questions') || '[]'); } catch(e){ questionBank=[]; }
+  try { answersBank  = JSON.parse(localStorage.getItem('mw_answers')  || '[]'); } catch(e){ answersBank=[]; }
+}
+function save() {
+  localStorage.setItem('mw_questions', JSON.stringify(questionBank));
+  localStorage.setItem('mw_answers',   JSON.stringify(answersBank));
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab, btn) {
+  stopVoice();
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bottom-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'questions') renderQuestionBank();
+  if (tab === 'recent') renderRecent();
+  if (tab === 'answers') {
+    // Navigating back to answers always shows list view
+    answerFirstView = false;
+    newAnswerIds = [];
+    renderAnswersTab();
+  }
+  updateBadges();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateBadges() {
+  const unanswered = questionBank.filter(q => !q.answeredId).length;
+  const qBadge = document.getElementById('qBadge');
+  if (unanswered > 0) { qBadge.textContent = unanswered; qBadge.style.display = 'inline-flex'; }
+  else { qBadge.style.display = 'none'; }
+
+  const aBadge = document.getElementById('aBadge');
+  if (answersBank.length > 0) { aBadge.textContent = answersBank.length; aBadge.style.display = 'inline-flex'; }
+  else { aBadge.style.display = 'none'; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TAB 1: WONDERS
+// ═══════════════════════════════════════════════════════════
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function filterCards(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFacts = cat === 'all' ? [...facts] : facts.filter(f => f.cat === cat);
+  currentFacts = shuffleArray(currentFacts);
+  currentIndex = 0;
+  renderCurrent(false);
+}
+
+function buildCard(fact, factIdx) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.setAttribute('data-cat', fact.cat);
+  card.setAttribute('data-fact-idx', factIdx);
+  const icon = hookIcons[fact.cat] || '✦';
+  const hookClass = fact.isQ ? 'card-hook is-question' : 'card-hook';
+
+  // Build Q&A section from answered questions for this wonder
+  const wonderAnswers = answersBank.filter(a => a.wonderIndex === factIdx);
+  const qaHtml = wonderAnswers.length ? `
+    <button class="expand-btn qa-toggle" onclick="toggleExpand(this)">
+      <span class="exp-icon">+</span>
+      <span>Q&amp;A from your family</span>
+    </button>
+    <div class="expand-section">
+      <div class="expand-inner qa-expand-inner">
+        ${wonderAnswers.map(a => `
+          <div class="qa-item">
+            <div class="qa-q">Q: ${escHtml(a.questionText)}</div>
+            <div class="qa-a">${a.answerText}</div>${sourcesHTML(a)}
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  card.innerHTML = `
+    <div class="card-inner">
+      <div class="card-meta">
+        <span class="cat-tag">${catLabels[fact.cat]}</span>
+        <button class="wonder-btn${isWondered(factIdx) ? ' on' : ''}" onclick="toggleWondered(${factIdx}, this)"
+          aria-pressed="${isWondered(factIdx)}" title="Remember this wonder for later">
+          <span class="wb-emoji">🤔</span><span class="wb-label">${isWondered(factIdx) ? 'Saved for later' : 'I wonder about this'}</span>
+        </button>
+      </div>
+      <div class="${hookClass}">
+        <span class="hook-icon">${icon}</span>${fact.hook}
+      </div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">
+        <span class="btn-arrow">▶</span>
+        <span class="btn-label">Reveal</span>
+      </button>
+      <div class="card-answer">
+        <div class="card-answer-inner">
+          <p class="answer-text">${fact.answer}</p>
+          ${fact.more ? `
+            <button class="expand-btn" onclick="toggleExpand(this)">
+              <span class="exp-icon">+</span>
+              <span>Go deeper</span>
+            </button>
+            <div class="expand-section">
+              <div class="expand-inner"><p>${fact.more}</p></div>
+            </div>
+          ` : ''}
+          ${qaHtml}
+          <div class="question-zone">
+            <div class="question-zone-label">Have a question about this?</div>
+            <div class="question-input-row">
+              <textarea class="question-input" maxlength="200" placeholder="Write your question here…" rows="1"
+                oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'"></textarea>
+              <button class="mic-btn" onclick="toggleVoice(this)" aria-label="Say your question" title="Say your question">🎤</button>
+              <button class="add-q-btn" onclick="addQuestion(this, ${factIdx})">Add</button>
+            </div>
+            <div class="q-added-msg">✓ Added to your question bank</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function updateProgress() {
+  const total = currentFacts.length;
+  const num   = currentIndex + 1;
+  document.getElementById('progressFill').style.width  = (num/total*100) + '%';
+  document.getElementById('progressText').textContent  = 'Wonder ' + num;
+  document.getElementById('progressTotal').textContent = 'of ' + total;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.innerHTML = currentIndex < total-1
+    ? 'Next Wonder <span class="next-arrow">→</span>'
+    : 'Start Over <span class="next-arrow">↺</span>';
+  const backBtn = document.getElementById('backBtn');
+  backBtn.style.display = currentIndex > 0 ? 'inline-flex' : 'none';
+}
+
+function renderCurrent(animate = true) {
+  const wrap = document.getElementById('cardWrap');
+  wrap.innerHTML = '';
+  if (!currentFacts.length) return;
+  document.getElementById('nextWrap').style.display = 'flex';
+  const globalIdx = facts.indexOf(currentFacts[currentIndex]);
+  noteSeen(globalIdx >= 0 ? globalIdx : currentIndex);
+  const card = buildCard(currentFacts[currentIndex], globalIdx >= 0 ? globalIdx : currentIndex);
+  if (animate === true)   card.classList.add('entering');
+  if (animate === 'back') card.classList.add('entering-left');
+  wrap.appendChild(card);
+  updateProgress();
+}
+
+function nextCard() {
+  if (transitioning) return;
+  const total = currentFacts.length;
+  if (currentIndex >= total-1) {
+    currentFacts = shuffleArray(currentFacts);
+    currentIndex = 0;
+    renderCurrent(true);
+    return;
+  }
+  transitioning = true;
+  const wrap = document.getElementById('cardWrap');
+  const oldCard = wrap.querySelector('.card');
+  if (oldCard) {
+    oldCard.classList.add('leaving');
+    setTimeout(() => {
+      currentIndex++;
+      renderCurrent(true);
+      transitioning = false;
+    }, 300);
+  } else {
+    currentIndex++;
+    renderCurrent(true);
+    transitioning = false;
+  }
+}
+
+function prevCard() {
+  if (transitioning || currentIndex === 0) return;
+  transitioning = true;
+  const wrap = document.getElementById('cardWrap');
+  const oldCard = wrap.querySelector('.card');
+  if (oldCard) {
+    oldCard.classList.add('leaving-right');
+    setTimeout(() => {
+      currentIndex--;
+      renderCurrent('back');
+      transitioning = false;
+    }, 300);
+  } else {
+    currentIndex--;
+    renderCurrent('back');
+    transitioning = false;
+  }
+}
+
+function toggleReveal(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = answer.classList.contains('open');
+  answer.classList.toggle('open', !isOpen);
+  btn.classList.toggle('revealed', !isOpen);
+  btn.querySelector('.btn-label').textContent = isOpen ? 'Reveal' : 'Hide';
+}
+
+function toggleExpand(btn) {
+  const section = btn.nextElementSibling;
+  const isOpen  = section.classList.contains('open');
+  section.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+  const label = btn.querySelector('span:last-child');
+  // Preserve the original label text; only swap to 'Less' when open
+  if (!btn.dataset.origLabel) btn.dataset.origLabel = label.textContent;
+  label.textContent = isOpen ? btn.dataset.origLabel : 'Less';
+}
+
+const MAX_Q_CHARS = 200;
+function showCharsLeft(input) {
+  const row = input.closest('.question-input-row');
+  if (!row) return;
+  let note = row.nextElementSibling;
+  if (!note || !note.classList.contains('chars-left')) {
+    note = document.createElement('div');
+    note.className = 'chars-left';
+    row.after(note);
+  }
+  const left = MAX_Q_CHARS - input.value.length;
+  note.textContent = left <= 40 ? (left <= 0 ? 'That’s the most you can write.' : left + ' characters left') : '';
+}
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains('question-input')) showCharsLeft(e.target);
+});
+function addQuestion(btn, factIdx) {
+  const zone  = btn.closest('.question-zone');
+  const input = zone.querySelector('.question-input');
+  const text  = input.value.trim().slice(0, MAX_Q_CHARS);
+  if (!text) return;
+
+  const q = { id: Date.now() + Math.random(), text, wonderIndex: factIdx, answeredId: null, followupOf: null, followupOfText: null };
+  questionBank.push(q);
+  save();
+  updateBadges();
+
+  input.value = '';
+  showCharsLeft(input);
+  input.style.height = 'auto';
+  const msg = zone.querySelector('.q-added-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TAB 2: QUESTION BANK
+// ═══════════════════════════════════════════════════════════
+function renderQuestionBank() {
+  const container = document.getElementById('questionBankContent');
+  const unanswered = questionBank.filter(q => !q.answeredId);
+
+  if (unanswered.length === 0) {
+    container.innerHTML = `
+      <div class="tab-section-title">Question Bank</div>
+      <div class="tab-section-sub">Questions your family writes down will appear here.</div>
+      ${codeBoxHTML()}
+      <div class="empty-bank">No questions yet — they'll appear here after breakfast! 🍳</div>
+    `;
+    return;
+  }
+
+  let html = `
+    <div class="tab-section-title">Question Bank</div>
+    <div class="tab-section-sub">Check the questions you'd like answered, then press Get Answers.</div>
+    ${codeBoxHTML()}
+  `;
+
+  html += unanswered.map(q => {
+    const wonder = facts[q.wonderIndex];
+    const wonderHook = wonder ? wonder.hook : '';
+    return `
+      <div class="q-item-row">
+        <input type="checkbox" class="q-checkbox" id="chk-${q.id}" onchange="updateSelectedCount(); syncQItemSelected('${q.id}')">
+        <div class="q-item" id="qitem-${q.id}" onclick="toggleQCheckbox(event, '${q.id}')">
+          <div class="q-item-body">
+            <div class="q-text">${escHtml(q.text)}</div>
+            <div class="q-meta">
+              ${wonderHook ? `From: <span class="from-wonder" onclick="goToWonder(event, ${q.wonderIndex})">"${escHtml(truncate(wonderHook,60))}"</span>` : ''}
+              ${q.followupOfText ? `<span class="followup-note">↳ Follow-up to: "${escHtml(truncate(q.followupOfText,55))}"</span>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  html += `
+    <div class="get-answers-wrap">
+      <button class="get-answers-btn" id="getAnswersBtn" onclick="getAnswers()" disabled>
+        Get Answers
+      </button>
+      <button class="delete-selected-btn" id="deleteSelectedBtn" onclick="deleteSelected()" disabled>
+        Delete
+      </button>
+      <span class="selected-count" id="selectedCount">Select questions above</span>
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+
+function updateSelectedCount() {
+  const checkboxes = document.querySelectorAll('.q-checkbox:checked');
+  const getBtn = document.getElementById('getAnswersBtn');
+  const delBtn = document.getElementById('deleteSelectedBtn');
+  const label = document.getElementById('selectedCount');
+  const n = checkboxes.length;
+  if (getBtn) getBtn.disabled = n === 0;
+  if (delBtn) delBtn.disabled = n === 0;
+  if (label) label.textContent = n === 0 ? 'Select questions above' : `${n} question${n>1?'s':''} selected`;
+}
+
+async function getAnswers() {
+  const selected = questionBank.filter(q => !q.answeredId && document.getElementById('chk-' + q.id)?.checked);
+  if (!selected.length) return;
+
+  const container = document.getElementById('questionBankContent');
+  if (!aiOn()) return;
+  if (!helperReady()) return showAnswerProblem('not_ready');
+  const code = getCode();
+  if (!code) return showAnswerProblem('need_code');
+
+  container.innerHTML = `
+    <div class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Looking up answers for ${selected.length} question(s) on trusted sites…<br><em style="font-size:13px; opacity:0.7">This can take a minute.</em></div>
+    </div>
+  `;
+
+  const newIds = [];
+  let blockedCount = 0;
+  let chargedCount = 0;
+  let unsourcedCount = 0;
+  let problem = null;
+
+  try {
+    for (let i = 0; i < selected.length; i += MAX_PER_REQUEST) {
+      const batch = selected.slice(i, i + MAX_PER_REQUEST);
+      const payload = batch.map(q => {
+        const w = facts[q.wonderIndex];
+        return {
+          question: q.text,
+          wonder: w ? (w.hook + ' ' + w.answer.replace(/<[^>]+>/g, '')) : '',
+          followUpOf: q.followupOfText || ''
+        };
+      });
+      const { status, data } = await callHelper('/ask', { code, questions: payload });
+      if (data && typeof data.remaining === 'number') localStorage.setItem('mw_left', String(data.remaining));
+      if (status !== 200) { problem = (data && data.error) || 'ai_error'; break; }
+
+      (data.answers || []).forEach(item => {
+        const q = batch[item.index];
+        if (!q || typeof item.answer !== 'string' || q.answeredId) return;
+        const answerObj = {
+          id: Date.now() + Math.random(),
+          questionId: q.id,
+          questionText: q.text,
+          wonderIndex: q.wonderIndex,
+          // Shown as plain text: anything that looks like code is made harmless first.
+          answerText: escHtml(item.answer).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'),
+          sources: cleanSources(item.sources),
+          followupOf: q.followupOf,
+          followupOfText: q.followupOfText
+        };
+        answersBank.push(answerObj);
+        q.answeredId = answerObj.id;
+        newIds.push(answerObj.id);
+      });
+      blockedCount += (data.blocked || []).length;
+      (data.charged || []).forEach(idx => { const q = batch[idx]; if (q && !q.usedUp) { q.usedUp = true; chargedCount++; } });
+      unsourcedCount += (data.unsourced || []).length;
+    }
+  } catch (err) {
+    problem = 'network';
+  }
+
+  // Answered questions move to the Answers tab; everything else stays in the bank.
+  // Questions the safety check stopped were still charged, so they leave the bank too.
+  questionBank = questionBank.filter(q => !q.answeredId && !q.usedUp);
+  save();
+  updateBadges();
+
+  if (problem && newIds.length === 0) return showAnswerProblem(problem);
+
+  newAnswerIds = newIds;
+  const notes = [];
+  if (chargedCount) notes.push(`${chargedCount} question${chargedCount > 1 ? 's' : ''} couldn't be answered here and used up ${chargedCount > 1 ? 'questions' : 'a question'} from your code. Please ask about something else, or ask a grown-up.`);
+  blockedCount -= chargedCount;
+  if (blockedCount) notes.push(`${blockedCount} question${blockedCount > 1 ? 's' : ''} couldn't be answered here, so ${blockedCount > 1 ? 'they stay' : 'it stays'} in your question bank. Try asking a different way, or ask a grown-up.`);
+  if (unsourcedCount) notes.push(`${unsourcedCount} question${unsourcedCount > 1 ? 's' : ''} couldn't be answered from a trusted source, so ${unsourcedCount > 1 ? 'they stay' : 'it stays'} in your question bank. Try asking it a different way.`);
+  if (problem) notes.push('Some questions are still waiting. ' + problemText(problem).sub);
+
+  if (newIds.length === 0) {
+    container.innerHTML = `
+      <div class="success-screen">
+        <span class="success-icon">🤔</span>
+        <div class="success-title">Let's try that another way</div>
+        <div class="success-sub">${escHtml(notes.join(' '))}</div>
+        <button class="view-answers-btn" style="background:var(--amber); border-color:var(--amber);" onclick="renderQuestionBank()">← Back</button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="success-screen">
+      <span class="success-icon">✨</span>
+      <div class="success-title">Answers are in!</div>
+      <div class="success-sub">We found answers to ${newIds.length} question(s).<br>Ready to explore them?${notes.length ? '<br><br>' + escHtml(notes.join(' ')) : ''}</div>
+      <button class="view-answers-btn" onclick="goToAnswers()">View Answers →</button>
+    </div>
+  `;
+}
+
+function problemText(problem) {
+  const left = localStorage.getItem('mw_left');
+  switch (problem) {
+    case 'not_ready': return { icon: '🔧', title: "Answers aren't switched on yet", sub: 'The grown-up who set up this app needs to finish connecting it.' };
+    case 'need_code': return { icon: '🔑', title: 'Access code needed', sub: 'A grown-up can add an access code in Settings ⚙.' };
+    case 'bad_code': return { icon: '🔑', title: "That code didn't work", sub: 'Check the access code and enter it again.' };
+    case 'no_questions_left': return { icon: '🌙', title: 'Out of questions', sub: 'This code has no questions left. Ask the person who gave you the code to add more.' };
+    case 'not_enough_questions': return { icon: '🌙', title: 'Not enough questions left', sub: `This code has ${left || 'only a few'} question(s) left. Pick fewer questions, or ask for more.` };
+    case 'too_many_tries': return { icon: '⏳', title: 'Too many wrong codes', sub: 'Please wait an hour and try again.' };
+    case 'monthly_limit': return { icon: '🌙', title: 'Answers are resting', sub: "Answers are taking a break until next month. Your questions are saved." };
+    case 'network': return { icon: '📡', title: "Couldn't connect", sub: 'Check your internet and try again. Your questions are saved.' };
+    default: return { icon: '😔', title: 'Something went wrong', sub: 'Please try again in a little while. Your questions are saved.' };
+  }
+}
+
+function showAnswerProblem(problem) {
+  if (problem === 'bad_code') { localStorage.removeItem('mw_code'); localStorage.removeItem('mw_left'); }
+  const p = problemText(problem);
+  document.getElementById('questionBankContent').innerHTML = `
+    <div class="success-screen">
+      <span class="success-icon">${p.icon}</span>
+      <div class="success-title">${escHtml(p.title)}</div>
+      <div class="success-sub">${escHtml(p.sub)}</div>
+      <button class="view-answers-btn" style="background:var(--amber); border-color:var(--amber);" onclick="renderQuestionBank()">← Back</button>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GROWN-UPS' SETTINGS
+//  AI answers have three modes:
+//   on      question box on every wonder (as before)
+//   limits  no question box on wonders; questions are added later from
+//           the Recent tab, ideally with a grown-up
+//   off     no questions or answers at all
+// ═══════════════════════════════════════════════════════════
+const AI_MODES = ['on', 'limits', 'off'];
+
+function readSettings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('mw_settings') || '{}') || {}; } catch (e) { s = {}; }
+  // Older versions stored ai as true/false.
+  if (s.ai === true) s.ai = 'on';
+  if (!AI_MODES.includes(s.ai)) s.ai = 'off';
+  s.voice = s.voice === true;
+  return s;
+}
+function writeSettings(s) { localStorage.setItem('mw_settings', JSON.stringify(s)); applySettings(); }
+function aiMode() { return readSettings().ai; }
+function aiOn() { return aiMode() !== 'off'; }
+function voiceSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function voiceOn() { const s = readSettings(); return s.ai !== 'off' && s.voice && voiceSupported(); }
+
+function applySettings() {
+  const mode = aiMode();
+  document.body.classList.toggle('ai-off', mode === 'off');
+  document.body.classList.toggle('ai-limits', mode === 'limits');
+  document.body.classList.toggle('voice-on', voiceOn());
+}
+
+function openSettings() {
+  stopVoice();
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bottom-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-settings').classList.add('active');
+  renderSettings();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeSettings() {
+  switchTab('wonders', document.getElementById('navWonders'));
+}
+
+function renderSettings() {
+  const box = document.getElementById('settingsContent');
+  const s = readSettings();
+  const top = `<div class="tab-section-title">Settings</div>
+    <div class="tab-section-sub">For grown-ups.</div>
+    <div class="kid-note">Kids: please only change these settings with your grown-up.</div>`;
+  const done = `<button class="set-btn plain" onclick="closeSettings()">← Done</button>`;
+
+  let codeSection = '';
+  if (s.ai !== 'off') {
+    if (!helperReady()) {
+      codeSection = `<div class="set-card"><h3>Access code</h3><div class="set-help">AI answers aren't connected to this copy of the app yet.</div></div>`;
+    } else if (getCode()) {
+      codeSection = `<div class="set-card"><h3>Access code</h3>
+        <div>${escHtml(getCode())}</div>
+        <div class="set-help">Questions left: <strong>${escHtml(localStorage.getItem('mw_left') ?? '?')}</strong>
+          · <button class="set-link" onclick="changeCode()">Use a different code</button></div></div>`;
+    } else {
+      codeSection = `<div class="set-card code-box" style="margin-bottom:16px"><h3>Access code</h3>
+        Enter the code you were given to turn on answers.
+        <div class="code-row">
+          <input id="codeInput" placeholder="WONDER-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 onkeydown="if(event.key==='Enter') saveCode()">
+          <button class="code-btn" id="codeBtn" onclick="saveCode()">Use code</button>
+        </div>
+        <div class="code-msg" id="codeMsg"></div></div>`;
+    }
+  }
+
+  const voiceRow = s.ai !== 'off' ? `
+    <div class="set-card">
+      <div class="set-row">
+        <div><h3>Voice typing</h3>
+          <div class="set-help">Adds a 🎤 button so kids can say their question instead of typing it.
+          It uses the speech-to-text built into Safari or Chrome, so anything said into the microphone
+          can be heard by Apple or Google.</div>
+          ${voiceSupported() ? '' : '<div class="set-help" style="color:var(--rust)">This browser doesn\'t support voice typing. Try Chrome or Safari.</div>'}
+        </div>
+        <label class="switch"><input type="checkbox" ${s.voice && voiceSupported() ? 'checked' : ''} ${voiceSupported() ? '' : 'disabled'}
+          onchange="setVoice(this.checked)" aria-label="Voice typing"><span></span></label>
+      </div>
+    </div>` : '';
+
+  const opt = (value, title, help) => `
+      <label class="mode-opt">
+        <input type="radio" name="aiMode" value="${value}" ${s.ai === value ? 'checked' : ''} onchange="setAi(this.value)">
+        <span><strong>${title}</strong><span class="set-help" style="display:block;margin-top:2px">${help}</span></span>
+      </label>`;
+
+  const privacy = `
+    <div class="set-card"><h3>Privacy</h3>
+      <div class="set-help">Your family's questions, answers and recent wonders are saved only on this device.</div>
+      ${s.ai !== 'off' ? `<div class="set-help">If a question can't be answered (no trusted source, or stopped by the safety check),
+        it's kept for 30 days so the app's maker can see what needs fixing. It isn't linked to your family or access code.
+        Please don't put names or other personal details in questions.</div>` : ''}
+      ${analyticsOn() ? '<div class="set-help">Visits to the app are counted with Cloudflare Web Analytics, which doesn\'t collect personal data.</div>' : ''}
+    </div>`;
+  box.innerHTML = top + `
+    <div class="set-card">
+      <h3>AI answers</h3>
+      <div class="set-help" style="margin-bottom:6px">Answers are written by AI (Claude) using only trusted sites like NASA,
+        the Smithsonian and Britannica, and every answer lists its sources. If no trusted source backs it up, there's no answer.
+        Every question and answer also gets a kid-safety check.</div>
+      <div class="set-help price-note" style="margin-bottom:6px"><strong>Free while we're trying it out.</strong>
+        Your access code comes with a set number of questions. If you run out and want more, just ask.</div>
+      ${opt('on', 'On', 'Kids can write a question on any wonder, then get answers together in the Questions tab.')}
+      ${opt('limits', 'On with limits', "No question box while looking at wonders. Kids tap 🤔 to remember a wonder, then ask questions later from the Recent tab, with you.")}
+      ${opt('off', 'Off', 'Just the wonders. No questions or answers.')}
+    </div>` + voiceRow + codeSection + privacy + done;
+}
+
+function setAi(mode) {
+  if (!AI_MODES.includes(mode)) return;
+  const s = readSettings();
+  s.ai = mode;
+  if (mode === 'off') s.voice = false;
+  writeSettings(s);
+  renderSettings();
+  if (typeof renderRecent === 'function') renderRecent();
+}
+
+function setVoice(on) {
+  const s = readSettings();
+  s.voice = on && s.ai !== 'off';
+  writeSettings(s);
+  renderSettings();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VOICE TYPING (uses the browser's own speech-to-text)
+// ═══════════════════════════════════════════════════════════
+let voiceRec = null, voiceBtn = null;
+
+function stopVoice() {
+  if (voiceRec) { try { voiceRec.stop(); } catch (e) {} }
+}
+
+function voiceNote(btn, msg) {
+  const row = btn.closest('.question-input-row');
+  if (!row) return;
+  let note = row.parentNode.querySelector('.voice-msg');
+  if (!note) { note = document.createElement('div'); note.className = 'voice-msg'; row.after(note); }
+  note.textContent = msg || '';
+}
+function voiceErrorText(err) {
+  const fromFile = location.protocol === 'file:';
+  if (err === 'not-allowed' || err === 'service-not-allowed') {
+    return fromFile
+      ? "The browser won't let a downloaded copy use the microphone. Voice typing will work once the app is online."
+      : "The microphone isn't allowed for this page. Turn it on in your browser's settings for this site, then try again.";
+  }
+  if (err === 'no-speech') return "I didn't hear anything. Tap 🎤 and try again.";
+  if (err === 'audio-capture') return "No microphone was found on this device.";
+  if (err === 'network') return "Voice typing needs an internet connection.";
+  if (err === 'aborted') return '';
+  return "Voice typing didn't work this time. Try again, or type the question.";
+}
+function toggleVoice(btn) {
+  if (!voiceOn()) return;
+  if (voiceRec) { const same = voiceBtn === btn; stopVoice(); if (same) return; }
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = btn.closest('.question-input-row').querySelector('.question-input');
+  const before = input.value ? input.value.trim() + ' ' : '';
+  voiceNote(btn, 'Listening… say your question.');
+  const rec = new Rec();
+  rec.lang = navigator.language || 'en-US';
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.onresult = (e) => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+    rec._heard = true;
+    voiceNote(btn, '');
+    input.value = (before + text).slice(0, MAX_Q_CHARS);
+    showCharsLeft(input);
+    input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px';
+  };
+  rec.onend = () => {
+    btn.classList.remove('listening');
+    if (!rec._failed && !rec._heard) voiceNote(btn, '');
+    if (voiceRec === rec) { voiceRec = null; voiceBtn = null; }
+  };
+  rec.onerror = (e) => { rec._failed = true; btn.classList.remove('listening'); voiceNote(btn, voiceErrorText(e && e.error)); };
+  voiceRec = rec; voiceBtn = btn;
+  btn.classList.add('listening');
+  try { rec.start(); } catch (e) { btn.classList.remove('listening'); voiceRec = null; voiceBtn = null; voiceNote(btn, voiceErrorText('')); }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ACCESS CODE
+// ═══════════════════════════════════════════════════════════
+function helperReady() { return !!HELPER_URL && !HELPER_URL.startsWith('PASTE_'); }
+function getCode() { return localStorage.getItem('mw_code') || ''; }
+
+async function callHelper(path, body) {
+  const resp = await fetch(HELPER_URL.replace(/\/+$/, '') + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  let data = null;
+  try { data = await resp.json(); } catch (e) {}
+  return { status: resp.status, data };
+}
+
+function codeBoxHTML() {
+  if (!aiOn()) return '';
+  if (!helperReady()) return `<div class="code-box">AI answers aren't connected yet.</div>`;
+  if (!getCode()) return `<div class="code-box">A grown-up needs to add an access code in Settings ⚙ before you can get answers.</div>`;
+  const left = localStorage.getItem('mw_left');
+  return `<div class="code-box"><span class="code-left">Questions left: <strong>${escHtml(left ?? '?')}</strong></span></div>`;
+}
+
+async function saveCode() {
+  const input = document.getElementById('codeInput');
+  const msg = document.getElementById('codeMsg');
+  const btn = document.getElementById('codeBtn');
+  const code = (input?.value || '').trim();
+  if (!code) return;
+  btn.disabled = true;
+  msg.textContent = 'Checking…'; msg.className = 'code-msg';
+  try {
+    const { status, data } = await callHelper('/balance', { code });
+    if (status === 200 && data && data.code) {
+      localStorage.setItem('mw_code', data.code);
+      localStorage.setItem('mw_left', String(data.remaining));
+      renderSettings();
+      return;
+    }
+    msg.textContent = problemText((data && data.error) || 'ai_error').sub;
+  } catch (e) {
+    msg.textContent = problemText('network').sub;
+  }
+  msg.className = 'code-msg err';
+  btn.disabled = false;
+}
+
+function changeCode() {
+  localStorage.removeItem('mw_code');
+  localStorage.removeItem('mw_left');
+  renderSettings();
+}
+
+function goToAnswers() {
+  answerFirstView = true;
+  // Find the index of the first new answer in answersBank
+  if (newAnswerIds.length > 0) {
+    const firstNewIdx = answersBank.findIndex(a => a.id === newAnswerIds[0]);
+    answerViewIdx = firstNewIdx >= 0 ? firstNewIdx : 0;
+  } else {
+    answerViewIdx = 0;
+  }
+  document.querySelectorAll('.bottom-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-answers').classList.add('active');
+  document.getElementById('navAnswers').classList.add('active');
+  renderAnswersTab();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TAB 3: ANSWERS
+// ═══════════════════════════════════════════════════════════
+function renderAnswersTab() {
+  const wrap = document.getElementById('answerCardWrap');
+  const navWrap = document.getElementById('answersNavWrap');
+  const progWrap = document.getElementById('answersProgressWrap');
+
+  if (answersBank.length === 0) {
+    wrap.innerHTML = `<div class="empty-bank" style="padding-top:40px;">No answers yet — head to the Questions tab when you're ready! 🌱</div>`;
+    navWrap.style.display  = 'none';
+    progWrap.style.display = 'none';
+    return;
+  }
+
+  // First-view flow: one at a time, only through newly fetched answers
+  if (answerFirstView && newAnswerIds.length > 0) {
+    const ans = answersBank[answerViewIdx];
+    if (!ans) { answerFirstView = false; renderAnswersTab(); return; }
+
+    // Progress within the new batch only
+    const newIdxInBatch = newAnswerIds.indexOf(ans.id);
+    const batchTotal = newAnswerIds.length;
+    const batchNum = newIdxInBatch >= 0 ? newIdxInBatch + 1 : 1;
+    const isLastInBatch = newIdxInBatch === batchTotal - 1;
+    const isFirstInBatch = newIdxInBatch === 0;
+
+    progWrap.style.display = 'block';
+    document.getElementById('answersProgressFill').style.width = (batchNum/batchTotal*100) + '%';
+    document.getElementById('answersProgressText').textContent  = 'Answer ' + batchNum;
+    document.getElementById('answersProgressTotal').textContent = 'of ' + batchTotal;
+
+    navWrap.style.display = 'flex';
+    document.getElementById('answerPrevBtn').disabled = isFirstInBatch;
+    document.getElementById('answerPrevBtn').onclick = () => {
+      const prevId = newAnswerIds[newIdxInBatch - 1];
+      answerViewIdx = answersBank.findIndex(a => a.id === prevId);
+      renderAnswersTab();
+    };
+
+    const nextBtn = document.getElementById('answerNextBtn');
+    if (isLastInBatch) {
+      nextBtn.textContent = 'Done ✓';
+      nextBtn.onclick = () => { answerFirstView = false; newAnswerIds = []; answerViewIdx = 0; renderAnswersTab(); };
+    } else {
+      nextBtn.innerHTML = 'Next →';
+      nextBtn.onclick = () => {
+        const nextId = newAnswerIds[newIdxInBatch + 1];
+        answerViewIdx = answersBank.findIndex(a => a.id === nextId);
+        renderAnswersTab();
+      };
+    }
+    nextBtn.disabled = false;
+
+    wrap.innerHTML = buildAnswerCardHTML(ans, answerViewIdx);
+    return;
+  }
+
+  // If answerFirstView but no newAnswerIds, fall through to list view
+  answerFirstView = false;
+
+  // Returning view: list of all answers, expandable
+  navWrap.style.display  = 'none';
+  progWrap.style.display = 'none';
+
+  let html = `<div class="tab-section" style="margin-top:0; padding-top:0;">
+    <div class="tab-section-title">Answers</div>
+    <div class="tab-section-sub">Tap any question to read the answer.</div>`;
+
+  html += answersBank.map((ans, idx) => {
+    const wonder = facts[ans.wonderIndex];
+    const wonderHook = wonder ? wonder.hook : '';
+    const followupNote = ans.followupOfText
+      ? `<span class="followup-note">↳ Follow-up to: "${escHtml(truncate(ans.followupOfText,55))}"</span>`
+      : '';
+    return `
+      <div class="answer-list-row">
+        <input type="checkbox" class="answer-checkbox" id="achk-${idx}"
+          onchange="updateAnswerSelectedCount(); syncAListSelected(${idx})">
+        <div class="answer-list-item" id="alist-${idx}">
+          <div class="answer-list-header" onclick="toggleAnswerListItem(${idx})">
+            <span class="answer-list-arrow">▶</span>
+            <div class="answer-list-q">
+              <div class="answer-list-q-text">${escHtml(ans.questionText)}</div>
+              <div class="answer-list-meta" style="margin-top:6px;">
+                ${wonderHook ? `From: <span class="from-wonder" onclick="goToWonder(event, ${ans.wonderIndex})">"${escHtml(truncate(wonderHook,55))}"</span>` : ''}
+                ${followupNote}
+              </div>
+            </div>
+          </div>
+          <div class="answer-list-body" id="abody-${idx}">
+            <div class="answer-list-body-inner">
+              ${buildAnswerBodyHTML(ans, idx)}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (answersBank.length > 0) {
+    html += `
+      <div class="get-answers-wrap" style="margin-top:20px;">
+        <button class="delete-selected-btn" id="deleteAnswersBtn" onclick="deleteSelectedAnswers()" disabled>
+          Delete Selected
+        </button>
+        <span class="selected-count" id="answerSelectedCount">Select answers above</span>
+      </div>`;
+  }
+
+  html += '</div>';
+  wrap.innerHTML = html;
+}
+
+function buildAnswerBodyHTML(ans, idx) {
+  const wonder = facts[ans.wonderIndex];
+  const followupHtml = ans.followupOfText
+    ? `<div class="answer-followup-note" style="margin-bottom:14px;">↳ Follow-up to: "${escHtml(truncate(ans.followupOfText, 70))}"</div>`
+    : '';
+  const wonderHtml = wonder ? `
+    <div class="wonder-context">
+      <button class="wonder-context-toggle" onclick="toggleWonderContext(this)">
+        <span class="wc-arrow">▶</span> See the original wonder
+      </button>
+      <div class="wonder-context-body">
+        <div class="wonder-context-card" data-cat="${wonder.cat}">
+          <div class="wonder-context-hook">${hookIcons[wonder.cat]||'✦'} ${wonder.hook}</div>
+          <div class="wonder-context-answer">${wonder.answer}</div>
+        </div>
+      </div>
+    </div>` : '';
+  return `
+    ${followupHtml}
+    <div class="answer-response" style="margin-top:14px;">${ans.answerText}</div>${sourcesHTML(ans)}
+    ${wonderHtml}
+    <div class="followup-zone">
+      <div class="followup-zone-label">Still curious? Ask a follow-up</div>
+      <div class="question-input-row">
+        <textarea class="question-input" maxlength="200" placeholder="Write a follow-up question…" rows="1"
+          oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'"></textarea>
+        <button class="add-q-btn" onclick="addFollowup(this, ${idx})">Add</button>
+      </div>
+      <div class="q-added-msg">✓ Added to your question bank</div>
+    </div>
+  `;
+}
+
+function buildAnswerCardHTML(ans, idx) {
+  const wonder = facts[ans.wonderIndex];
+  const followupHtml = ans.followupOfText
+    ? `<div class="answer-followup-note">↳ Follow-up to: "${escHtml(truncate(ans.followupOfText, 70))}"</div>`
+    : '';
+  const wonderHtml = wonder ? `
+    <div class="wonder-context">
+      <button class="wonder-context-toggle" onclick="toggleWonderContext(this)">
+        <span class="wc-arrow">▶</span> See the original wonder
+      </button>
+      <div class="wonder-context-body">
+        <div class="wonder-context-card" data-cat="${wonder.cat}">
+          <div class="wonder-context-hook">${hookIcons[wonder.cat]||'✦'} ${wonder.hook}</div>
+          <div class="wonder-context-answer">${wonder.answer}</div>
+        </div>
+      </div>
+    </div>` : '';
+  return `
+    <div class="answer-card entering">
+      <div class="answer-card-inner">
+        <div class="answer-q-label">Your question</div>
+        <div class="answer-q-text">${escHtml(ans.questionText)}</div>
+        ${followupHtml}
+        <div class="answer-divider"></div>
+        <div class="answer-response">${ans.answerText}</div>${sourcesHTML(ans)}
+        ${wonderHtml}
+        <div class="followup-zone">
+          <div class="followup-zone-label">Still curious? Ask a follow-up</div>
+          <div class="question-input-row">
+            <textarea class="question-input" maxlength="200" placeholder="Write a follow-up question…" rows="1"
+              oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'"></textarea>
+            <button class="add-q-btn" onclick="addFollowup(this, ${idx})">Add</button>
+          </div>
+          <div class="q-added-msg">✓ Added to your question bank</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleAnswerListItem(idx) {
+  const item = document.getElementById('alist-' + idx);
+  const body = document.getElementById('abody-' + idx);
+  const isOpen = item.classList.contains('open');
+  // Close all others
+  document.querySelectorAll('.answer-list-item.open').forEach(el => el.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+function navigateAnswer(dir) {
+  const newIdx = answerViewIdx + dir;
+  if (newIdx < 0 || newIdx >= answersBank.length) return;
+  answerViewIdx = newIdx;
+  renderAnswersTab();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleWonderContext(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+function addFollowup(btn, ansIdx) {
+  const zone  = btn.closest('.followup-zone');
+  const input = zone.querySelector('.question-input');
+  const text  = input.value.trim().slice(0, MAX_Q_CHARS);
+  if (!text) return;
+
+  const originalAns = answersBank[ansIdx];
+  const q = {
+    id: Date.now() + Math.random(),
+    text,
+    wonderIndex: originalAns.wonderIndex,
+    answeredId: null,
+    followupOf: originalAns.questionId,
+    followupOfText: originalAns.questionText
+  };
+  questionBank.push(q);
+  save();
+  updateBadges();
+
+  input.value = '';
+  showCharsLeft(input);
+  input.style.height = 'auto';
+  const msg = zone.querySelector('.q-added-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CATEGORY TOGGLE
+// ═══════════════════════════════════════════════════════════
+function toggleCategories(btn) {
+  const controls = document.getElementById('controls');
+  const isOpen = controls.style.display !== 'none';
+  controls.style.display = isOpen ? 'none' : 'flex';
+  btn.classList.toggle('open', !isOpen);
+  btn.textContent = isOpen ? 'Filter by category ▾' : 'Hide categories ▴';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DELETE FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+function deleteQuestion(qid) {
+  const id = parseFloat(qid);
+  questionBank = questionBank.filter(q => q.id !== id);
+  save();
+  updateBadges();
+  renderQuestionBank();
+}
+
+function deleteAnswer(idx) {
+  const ans = answersBank[idx];
+  if (!ans) return;
+  // Remove from question bank entirely (answered questions no longer live there)
+  questionBank = questionBank.filter(q => q.id !== ans.questionId);
+  answersBank.splice(idx, 1);
+  if (answerViewIdx >= answersBank.length) {
+    answerViewIdx = Math.max(0, answersBank.length - 1);
+  }
+  if (answersBank.length === 0) answerFirstView = false;
+  save();
+  updateBadges();
+  renderAnswersTab();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function updateAnswerSelectedCount() {
+  const checked = document.querySelectorAll('.answer-checkbox:checked');
+  const btn = document.getElementById('deleteAnswersBtn');
+  const label = document.getElementById('answerSelectedCount');
+  const n = checked.length;
+  if (btn) btn.disabled = n === 0;
+  if (label) label.textContent = n === 0 ? 'Select answers above' : `${n} answer${n>1?'s':''} selected`;
+}
+
+function deleteSelectedAnswers() {
+  const checked = Array.from(document.querySelectorAll('.answer-checkbox:checked'));
+  const indices = checked.map(chk => parseInt(chk.id.replace('achk-', ''))).sort((a,b) => b-a);
+  indices.forEach(idx => {
+    const ans = answersBank[idx];
+    if (ans) questionBank = questionBank.filter(q => q.id !== ans.questionId);
+    answersBank.splice(idx, 1);
+  });
+  if (answersBank.length === 0) answerFirstView = false;
+  save();
+  updateBadges();
+  renderAnswersTab();
+}
+
+function deleteSelected() {
+  const checked = Array.from(document.querySelectorAll('.q-checkbox:checked'));
+  const ids = checked.map(chk => parseFloat(chk.id.replace('chk-', '')));
+  questionBank = questionBank.filter(q => !ids.includes(q.id));
+  save();
+  updateBadges();
+  renderQuestionBank();
+}
+
+function toggleQCheckbox(event, qid) {
+  if (event.target.classList.contains('from-wonder')) return;
+  const chk = document.getElementById('chk-' + qid);
+  if (chk && event.target !== chk) {
+    chk.checked = !chk.checked;
+    updateSelectedCount();
+    syncQItemSelected(qid);
+  }
+}
+
+function syncQItemSelected(qid) {
+  const chk = document.getElementById('chk-' + qid);
+  const item = document.getElementById('qitem-' + qid);
+  if (chk && item) item.classList.toggle('selected', chk.checked);
+}
+
+function syncAListSelected(idx) {
+  const chk = document.getElementById('achk-' + idx);
+  const item = document.getElementById('alist-' + idx);
+  if (chk && item) item.classList.toggle('selected', chk.checked);
+}
+
+function goToWonder(event, wonderIndex) {
+  event.stopPropagation();
+  // Find this wonder in currentFacts and navigate to it, or just switch tab and show it
+  const fact = facts[wonderIndex];
+  if (!fact) return;
+  // Switch to wonders tab
+  document.querySelectorAll('.bottom-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-wonders').classList.add('active');
+  document.getElementById('navWonders').classList.add('active');
+  // Find it in currentFacts or put it at front
+  const idx = currentFacts.indexOf(fact);
+  if (idx >= 0) {
+    currentIndex = idx;
+  } else {
+    // Insert at current position
+    currentFacts.splice(currentIndex, 0, fact);
+  }
+  renderCurrent(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RECENT WONDERS (kept on this device for 7 days)
+// ═══════════════════════════════════════════════════════════
+const SEEN_DAYS = 7;
+const SEEN_MAX = 300;
+let recentOnlyWondered = false;
+
+function readSeen() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem('mw_seen') || '[]'); } catch (e) { list = []; }
+  if (!Array.isArray(list)) list = [];
+  const cutoff = Date.now() - SEEN_DAYS * 24 * 60 * 60 * 1000;
+  // Drop old entries, and any that no longer match a wonder (if the facts change).
+  return list.filter(e => e && typeof e.t === 'number' && e.t >= cutoff
+    && facts[e.i] && facts[e.i].hook.slice(0, 40) === e.h).slice(0, SEEN_MAX);
+}
+function writeSeen(list) {
+  try { localStorage.setItem('mw_seen', JSON.stringify(list.slice(0, SEEN_MAX))); } catch (e) {}
+}
+function noteSeen(i) {
+  if (!facts[i]) return;
+  const list = readSeen();
+  const old = list.find(e => e.i === i);
+  const rest = list.filter(e => e.i !== i);
+  rest.unshift({ i, h: facts[i].hook.slice(0, 40), t: Date.now(), w: !!(old && old.w) });
+  writeSeen(rest);
+}
+function isWondered(i) {
+  return readSeen().some(e => e.i === i && e.w);
+}
+function toggleWondered(i, btn) {
+  if (!facts[i]) return;
+  const list = readSeen();
+  let e = list.find(x => x.i === i);
+  if (!e) { e = { i, h: facts[i].hook.slice(0, 40), t: Date.now(), w: false }; list.unshift(e); }
+  e.w = !e.w;
+  writeSeen(list);
+  if (btn && btn.classList.contains('wonder-btn')) {
+    btn.classList.toggle('on', e.w);
+    btn.setAttribute('aria-pressed', String(e.w));
+    btn.querySelector('.wb-label').textContent = e.w ? 'Saved for later' : 'I wonder about this';
+  }
+  if (document.getElementById('panel-recent').classList.contains('active')) renderRecent();
+}
+
+function dayLabel(t) {
+  const d = new Date(t);
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const day = new Date(d); day.setHours(0, 0, 0, 0);
+  const diff = Math.round((start - day) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+}
+
+function renderRecent() {
+  const box = document.getElementById('recentContent');
+  if (!box) return;
+  const all = readSeen();
+  const mode = aiMode();
+  const wonderedCount = all.filter(e => e.w).length;
+  if (wonderedCount === 0) recentOnlyWondered = false;
+  const list = recentOnlyWondered ? all.filter(e => e.w) : all;
+
+  const sub = mode === 'off'
+    ? 'Wonders you looked at in the last 7 days, newest first.'
+    : 'Wonders you looked at in the last 7 days, newest first. Open one to ask a question about it' + (mode === 'limits' ? ', together with a grown-up.' : '.');
+  let out = `<div class="tab-section-title">Recent wonders</div>
+    <div class="tab-section-sub">${sub}</div>`;
+
+  if (all.length === 0) {
+    box.innerHTML = out + `<div class="empty-bank">No wonders yet. They'll show up here as you look at them. ✦</div>`;
+    return;
+  }
+
+  out += `<div class="recent-tools">
+    ${wonderedCount ? `<button class="recent-filter${recentOnlyWondered ? ' on' : ''}" onclick="toggleRecentFilter()">🤔 Only the ones I wondered about (${wonderedCount})</button>` : ''}
+    <button class="set-link" onclick="clearRecent()">Clear this list</button>
+  </div>`;
+
+  let lastDay = '';
+  list.forEach(e => {
+    const f = facts[e.i];
+    const label = dayLabel(e.t);
+    if (label !== lastDay) { out += `<div class="recent-day">${escHtml(label)}</div>`; lastDay = label; }
+    const qa = answersBank.filter(a => a.wonderIndex === e.i);
+    const qaHtml = (mode !== 'off' && qa.length) ? `<div class="recent-qa">
+        <div class="question-zone-label">Q&amp;A from your family</div>
+        ${qa.map(a => `<div class="qa-item"><div class="qa-q">Q: ${escHtml(a.questionText)}</div>
+          <div class="qa-a">${a.answerText}</div>${sourcesHTML(a)}</div>`).join('')}
+      </div>` : '';
+    out += `
+      <div class="recent-item" id="recent-${e.i}">
+        <div class="recent-head">
+          <button class="recent-hook" onclick="toggleRecentItem(${e.i})"><span class="rh-icon">${hookIcons[f.cat] || '✦'}</span>${f.hook}</button>
+          <button class="recent-wonder${e.w ? ' on' : ''}" onclick="toggleWondered(${e.i}, this)" aria-pressed="${e.w}"
+            title="${e.w ? 'Wondered about' : 'Mark as wondered about'}">🤔</button>
+        </div>
+        <div class="recent-body">
+          <div>${f.answer}</div>
+          ${f.more ? `<div class="rb-more">${f.more}</div>` : ''}
+          ${qaHtml}
+          <div class="recent-actions">
+            ${mode !== 'off' ? `<button class="recent-act ask-btn" onclick="openRecentAsk(${e.i})">Ask a question</button>` : ''}
+            <button class="recent-act" onclick="goToWonder(event, ${e.i})">Show this wonder</button>
+          </div>
+          <div class="question-zone">
+            <div class="question-zone-label">What do you wonder about this?</div>
+            <div class="question-input-row">
+              <textarea class="question-input" maxlength="200" placeholder="Write your question here…" rows="1"
+                oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'"></textarea>
+              <button class="mic-btn" onclick="toggleVoice(this)" aria-label="Say your question" title="Say your question">🎤</button>
+              <button class="add-q-btn" onclick="addQuestion(this, ${e.i})">Add</button>
+            </div>
+            <div class="q-added-msg">✓ Added to your question bank. Get answers in the Questions tab.</div>
+          </div>
+        </div>
+      </div>`;
+  });
+  if (recentOnlyWondered && list.length === 0) out += `<div class="empty-bank">No 🤔 wonders right now.</div>`;
+  box.innerHTML = out;
+}
+
+function toggleRecentItem(i) {
+  document.getElementById('recent-' + i)?.classList.toggle('open');
+}
+function openRecentAsk(i) {
+  if (!aiOn()) return;
+  const item = document.getElementById('recent-' + i);
+  if (!item) return;
+  item.classList.add('open');
+  const zone = item.querySelector('.question-zone');
+  zone.classList.add('show');
+  zone.querySelector('.question-input').focus();
+}
+function toggleRecentFilter() {
+  recentOnlyWondered = !recentOnlyWondered;
+  renderRecent();
+}
+function clearRecent() {
+  if (!confirm('Clear the list of recent wonders on this device?')) return;
+  localStorage.removeItem('mw_seen');
+  recentOnlyWondered = false;
+  renderRecent();
+  const btn = document.querySelector('.card .wonder-btn');
+  if (btn) { btn.classList.remove('on'); btn.querySelector('.wb-label').textContent = 'I wonder about this'; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SOURCES (where an AI answer came from)
+// ═══════════════════════════════════════════════════════════
+function cleanSources(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const s of list) {
+    if (!s || typeof s.url !== 'string') continue;
+    let u;
+    try { u = new URL(s.url); } catch (e) { continue; }
+    if (u.protocol !== 'https:') continue;
+    out.push({ title: String(s.title || u.hostname).slice(0, 150), url: u.href });
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+function sourcesHTML(ans) {
+  const list = cleanSources(ans && ans.sources);
+  if (!list.length) return '';
+  return `<div class="answer-sources"><div class="answer-sources-label">Sources</div><ol>${list.map(s => {
+    const site = new URL(s.url).hostname.replace(/^www\./, '');
+    return `<li><a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escHtml(s.title)}</a> <span class="src-site">(${escHtml(site)})</span></li>`;
+  }).join('')}</ol></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VISIT COUNTING (Cloudflare Web Analytics)
+// ═══════════════════════════════════════════════════════════
+function analyticsOn() { return /^[A-Za-z0-9]{16,64}$/.test(ANALYTICS_TOKEN); }
+function startAnalytics() {
+  if (!analyticsOn() || document.getElementById('cf-beacon')) return;
+  const sc = document.createElement('script');
+  sc.id = 'cf-beacon';
+  sc.defer = true;
+  sc.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  sc.setAttribute('data-cf-beacon', JSON.stringify({ token: ANALYTICS_TOKEN }));
+  document.body.appendChild(sc);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function truncate(s, n) {
+  return s.length <= n ? s : s.slice(0, n) + '…';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+load();
+localStorage.removeItem('mw_pin'); // from an older version that had a PIN
+applySettings();
+currentFacts = shuffleArray(facts);
+renderCurrent(false);
+startAnalytics();
+document.addEventListener('DOMContentLoaded', updateBadges);
+</script>
+<div class="bottom-nav" id="bottomNav">
+  <button class="bottom-tab active" id="navWonders" onclick="switchTab('wonders', this)">
+    <span class="bottom-tab-icon">✦</span>
+    <span class="bottom-tab-label">Wonders</span>
+  </button>
+  <button class="bottom-tab" id="navRecent" onclick="switchTab('recent', this)">
+    <span class="bottom-tab-icon">↺</span>
+    <span class="bottom-tab-label">Recent</span>
+  </button>
+  <button class="bottom-tab" id="navQuestions" onclick="switchTab('questions', this)">
+    <span class="bottom-tab-icon">?</span>
+    <span class="bottom-tab-label">Questions <span class="tab-badge" id="qBadge" style="display:none"></span></span>
+  </button>
+  <button class="bottom-tab" id="navAnswers" onclick="switchTab('answers', this)">
+    <span class="bottom-tab-icon">✓</span>
+    <span class="bottom-tab-label">Answers <span class="tab-badge" id="aBadge" style="display:none"></span></span>
+  </button>
+</div>
+</body>
+</html>

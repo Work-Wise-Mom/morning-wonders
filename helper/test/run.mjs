@@ -71,7 +71,7 @@ try {
   check("answer call uses fallback + medium effort + trusted-site web search",
     opus && opus.body.fallbacks === "default" && String(opus.headers["anthropic-beta"]).includes("server-side-fallback-2026-07-01")
     && opus.body.output_config.effort === "medium" && !opus.body.output_config.format
-    && opus.body.tools[0].type === "web_search_20260318" && opus.body.tools[0].max_uses === 3
+    && opus.body.tools[0].type === "web_search_20250305" && opus.body.tools[0].max_uses === 3
     && opus.body.tools[0].allowed_domains.includes("nasa.gov") && !opus.body.tools[0].allowed_domains.includes("wikipedia.org"),
     JSON.stringify(opus?.body?.tools));
   const a0 = r1.data.answers[0];

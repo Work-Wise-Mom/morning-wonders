@@ -252,6 +252,9 @@ function statsKey() {
 }
 
 async function saveMeter(env, meter) {
+  if (!meter.problem && meter.noSource) {
+    meter.problem = { t: new Date().toISOString(), where: "answer", status: null, type: "no_source", message: meter.noSource.slice(0, 300) };
+  }
   if (meter.problem) {
     await env.CODES.put("lasterror", JSON.stringify(meter.problem), { expirationTtl: 60 * 60 * 24 * 14 });
   }
@@ -407,7 +410,7 @@ async function answerOne(client, env, item, meter) {
     thinking: { type: "adaptive" },
     output_config: { effort: env.ANSWER_EFFORT || "medium" },
     system: ANSWER_SYSTEM,
-    tools: [{ type: "web_search_20260318", name: "web_search", max_uses: SEARCHES_PER_QUESTION, allowed_domains: sites }],
+    tools: [{ type: "web_search_20250305", name: "web_search", max_uses: SEARCHES_PER_QUESTION, allowed_domains: sites }],
   };
   // Server-side fallback re-runs a declined request on another model.
   // Only Opus and Sonnet support it.
@@ -456,6 +459,14 @@ async function answerOne(client, env, item, meter) {
       noteProblem(meter, "web search", null, `search error: ${b.content.error_code}`);
       return null;
     }
+    // Note why, so the code page can show it (counts and site names only).
+    const types = {};
+    for (const b of msg.content || []) types[b.type] = (types[b.type] || 0) + 1;
+    const results = (msg.content || []).filter((b) => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap((b) => b.content);
+    const hosts = [...new Set(results.map((r) => { try { return new URL(r.url).hostname; } catch { return "?"; } }))].slice(0, 6);
+    const cites = (msg.content || []).reduce((n, b) => n + ((b.citations || []).length), 0);
+    meter.noSource = `no source: ${/NO_SOURCE/.test(text) ? "AI said no source" : text ? "answer had no trusted citation" : "no answer text"}; ` +
+      `${results.length} search results (${hosts.join(", ") || "none"}); ${cites} citations; blocks ${Object.entries(types).map(([k, v]) => k + "×" + v).join(" ")}`;
     return { unsourced: true };
   }
   // No links in the answer itself; sources are shown separately.
@@ -681,6 +692,7 @@ async function askInner(request, env, meter) {
     blocked: blocked.sort((a, b) => a - b),
     charged,
     unsourced: unsourced.sort((a, b) => a - b),
+    ...(meter.noSource ? { detail: meter.noSource.slice(0, 300) } : {}),
     remaining: after ? after.remaining : 0,
   });
 }

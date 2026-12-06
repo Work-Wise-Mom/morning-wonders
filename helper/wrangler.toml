@@ -1,7 +1,7 @@
 # Settings for the Morning Wonders helper server on Cloudflare.
 # No secrets go in this file. The AI key and admin password are added in
 # the Cloudflare dashboard as secrets.
-name = "morning-wonders-helper"
+name = "morning-wonders"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
@@ -16,3 +16,4 @@ ANSWER_EFFORT = "medium"
 # automatically the first time the helper is deployed.
 [[kv_namespaces]]
 binding = "CODES"
+id = "31078c42d61843c9908c3fe6ee520f2c"

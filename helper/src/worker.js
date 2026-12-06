@@ -46,7 +46,7 @@ const MAX_RESUMES = 3;
 const TRUSTED_SITES = [
   "nasa.gov", "noaa.gov", "usgs.gov", "nih.gov", "cdc.gov", "nps.gov", "loc.gov",
   "si.edu", "smithsonianmag.com", "amnh.org", "nhm.ac.uk", "metmuseum.org", "britishmuseum.org",
-  "britannica.com", "nationalgeographic.com", "bbc.co.uk", "sciencenewsexplores.org",
+  "britannica.com", "nationalgeographic.com", "sciencenewsexplores.org",
   "scientificamerican.com", "nature.com", "esa.int", "worldwildlife.org", "mayoclinic.org",
   "merriam-webster.com", "etymonline.com",
 ];
@@ -290,7 +290,7 @@ function noteProblem(meter, where, err, extra) {
 function problemReason(meter) {
   const p = meter.problem;
   if (!p) return undefined;
-  return [p.where, p.status, p.type, p.message].filter(Boolean).join(" · ").slice(0, 200);
+  return [p.where, p.status, p.type, p.message.replace(/\s*(Read more:\s*)?https?:\/\/\S+/g, "")].filter(Boolean).join(" · ").slice(0, 200);
 }
 
 function logUnanswered(meter, kind, item) {
@@ -382,11 +382,20 @@ function finalTextAndSources(content, sites) {
   return { text, sources: sources.slice(0, MAX_SOURCES_PER_ANSWER) };
 }
 
+// Reads the site names from the AI service's "domains are not accessible" error.
+function unreachableSites(err) {
+  const e = (err && err.error && err.error.error) || {};
+  const m = String(e.message || (err && err.message) || "");
+  if ((err && err.status) !== 400 || !/domains are not accessible/i.test(m)) return [];
+  const list = m.match(/\[([^\]]*)\]/);
+  return list ? [...list[1].matchAll(/'([^']+)'/g)].map((x) => x[1].toLowerCase()) : [];
+}
+
 // Answers one question with a web search on trusted sites.
 // Returns { answer, sources } or { unsourced: true }, or null if the AI declined.
 async function answerOne(client, env, item, meter) {
   const model = env.ANSWER_MODEL || DEFAULT_ANSWER_MODEL;
-  const sites = trustedSites(env);
+  let sites = trustedSites(env);
   let s = `<question>\n${tagSafe(item.question)}\n</question>`;
   if (item.wonder) s += `\n<wonder>\n${tagSafe(item.wonder)}\n</wonder>`;
   if (item.followUpOf) s += `\n<earlier_question>\n${tagSafe(item.followUpOf)}\n</earlier_question>`;
@@ -407,10 +416,25 @@ async function answerOne(client, env, item, meter) {
   let msg;
   let container;
   for (let round = 0; round <= MAX_RESUMES; round++) {
-    const params = { ...base, messages, ...(container ? { container } : {}) };
-    msg = useFallback
-      ? await client.beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
-      : await client.messages.create(params);
+    const send = () => {
+      const params = { ...base, messages, ...(container ? { container } : {}) };
+      return useFallback
+        ? client.beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
+        : client.messages.create(params);
+    };
+    try {
+      msg = await send();
+    } catch (err) {
+      // A site can stop letting the AI read it. Drop the sites the AI service
+      // names and try once more, so one site never stops every answer.
+      const blockedSites = unreachableSites(err);
+      if (!blockedSites.length) throw err;
+      console.error("Dropping unreachable sites", blockedSites.join(", "));
+      sites = sites.filter((d) => !blockedSites.includes(d));
+      if (!sites.length) throw err;
+      base.tools = [{ ...base.tools[0], allowed_domains: sites }];
+      msg = await send();
+    }
     track(meter, msg);
     if (msg.container && msg.container.id) container = msg.container.id;
     if (msg.stop_reason !== "pause_turn") break;

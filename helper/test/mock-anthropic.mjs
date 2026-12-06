@@ -27,6 +27,12 @@ const server = http.createServer((req, res) => {
     // Answer model: one question per request, with web search.
     const q = (user.match(/<question>\n([\s\S]*?)\n<\/question>/) || [])[1] || "";
     if (q.includes("FAIL")) { res.writeHead(500, { "content-type": "application/json" }); return res.end(JSON.stringify({ type: "error", error: { type: "api_error", message: "boom" } })); }
+    // A site that stopped letting the AI read it: the real API refuses the whole request.
+    if (q.includes("moon") && (b.tools?.[0]?.allowed_domains || []).includes("nature.com")) {
+      res.writeHead(400, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error",
+        message: "The following domains are not accessible to our user agent: ['nature.com']. Read more: https://example.test" } }));
+    }
     if (q.includes("REFUSE")) return send([{ type: "text", text: "" }], "refusal");
     const search = [
       { type: "text", text: "Let me look that up. https://bad.example" },

@@ -63,7 +63,11 @@ try {
   const log = JSON.parse(fs.readFileSync("/tmp/mock-log.json", "utf8"));
   const opusCalls = log.filter((l) => l.body.model === "claude-opus-5-5");
   const opus = opusCalls[0];
-  check("one answer call per question", opusCalls.length === 2);
+  check("one answer call per question, plus one retry when a site can't be read", opusCalls.length === 3);
+  const retry = opusCalls.filter((l) => l.body.messages[0].content.includes("moon"));
+  check("retry drops only the site the AI service named",
+    retry.length === 2 && retry[0].body.tools[0].allowed_domains.includes("nature.com")
+    && !retry[1].body.tools[0].allowed_domains.includes("nature.com") && retry[1].body.tools[0].allowed_domains.includes("nasa.gov"));
   check("answer call uses fallback + medium effort + trusted-site web search",
     opus && opus.body.fallbacks === "default" && String(opus.headers["anthropic-beta"]).includes("server-side-fallback-2026-07-01")
     && opus.body.output_config.effort === "medium" && !opus.body.output_config.format

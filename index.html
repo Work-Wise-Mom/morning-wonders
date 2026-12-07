@@ -2143,7 +2143,12 @@ function renderSettings() {
       ${opt('on', 'On', 'Kids can write a question on any wonder, then get answers together in the Questions tab.')}
       ${opt('limits', 'On with limits', "No question box while looking at wonders. Kids tap 🤔 to remember a wonder, then ask questions later from the Recent tab, with you.")}
       ${opt('off', 'Off', 'Just the wonders. No questions or answers.')}
-    </div>` + voiceRow + codeSection + privacy + done;
+    </div>` + voiceRow + codeSection + privacy + `
+    <div class="set-card"><h3>Say thanks</h3>
+      <div class="set-help">Enjoying Morning Wonders? If you'd like to thank the app's creator, you can send a tip on
+        <a href="https://venmo.com/u/vtmags" target="_blank" rel="noopener noreferrer" class="settings-link">Venmo (@vtmags)</a>.
+        Please put "Morning Wonders" in the note.</div>
+    </div>` + done;
 }
 
 function setAi(mode) {

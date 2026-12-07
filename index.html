@@ -503,6 +503,12 @@
   }
   .add-q-btn:hover { background: var(--rust); border-color: var(--rust); }
 
+  .q-settings-note {
+    margin-top: 8px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--ink-faint);
+  }
   .q-added-msg {
     font-family: 'DM Mono', monospace;
     font-size: 9px;
@@ -1680,6 +1686,7 @@ function buildCard(fact, factIdx) {
               <button class="add-q-btn" onclick="addQuestion(this, ${factIdx})">Add</button>
             </div>
             <div class="q-added-msg">✓ Added to your question bank</div>
+            <div class="q-settings-note">Grown-ups: tap the ⚙ in the top right to change question settings.</div>
           </div>
         </div>
       </div>
@@ -2035,8 +2042,9 @@ function readSettings() {
   try { s = JSON.parse(localStorage.getItem('mw_settings') || '{}') || {}; } catch (e) { s = {}; }
   // Older versions stored ai as true/false.
   if (s.ai === true) s.ai = 'on';
-  if (!AI_MODES.includes(s.ai)) s.ai = 'off';
-  s.voice = s.voice === true;
+  // New visitors start with questions and voice typing on.
+  if (!AI_MODES.includes(s.ai)) s.ai = 'on';
+  s.voice = s.voice !== false;
   return s;
 }
 function writeSettings(s) { localStorage.setItem('mw_settings', JSON.stringify(s)); applySettings(); }

@@ -503,6 +503,7 @@
   }
   .add-q-btn:hover { background: var(--rust); border-color: var(--rust); }
 
+  .settings-link { color: inherit; font-weight: 600; text-decoration: underline; }
   .q-settings-note {
     margin-top: 8px;
     font-size: 12px;
@@ -2001,7 +2002,7 @@ function problemText(problem) {
   const left = localStorage.getItem('mw_left');
   switch (problem) {
     case 'not_ready': return { icon: '🔧', title: "Answers aren't switched on yet", sub: 'The grown-up who set up this app needs to finish connecting it.' };
-    case 'need_code': return { icon: '🔑', title: 'Access code needed', sub: 'A grown-up can add an access code in Settings ⚙.' };
+    case 'need_code': return { icon: '🔑', title: 'Access code needed', sub: 'A grown-up can add an access code in Settings (the ⚙ at the top right).' };
     case 'bad_code': return { icon: '🔑', title: "That code didn't work", sub: 'Check the access code and enter it again.' };
     case 'no_questions_left': return { icon: '🌙', title: 'Out of questions', sub: 'This code has no questions left. Ask the person who gave you the code to add more.' };
     case 'not_enough_questions': return { icon: '🌙', title: 'Not enough questions left', sub: `This code has ${left || 'only a few'} question(s) left. Pick fewer questions, or ask for more.` };
@@ -2021,6 +2022,7 @@ function showAnswerProblem(problem, detail) {
       <span class="success-icon">${p.icon}</span>
       <div class="success-title">${escHtml(p.title)}</div>
       <div class="success-sub">${escHtml(p.sub)}</div>
+      ${problem === 'need_code' ? `<button class="view-answers-btn" onclick="openSettings()">Open Settings ⚙</button>` : ''}
       ${showDetail ? `<div class="success-sub" style="font-size:0.75em;opacity:0.7;margin-top:8px;">Details for the grown-up: ${escHtml(detail)}</div>` : ''}
       <button class="view-answers-btn" style="background:var(--amber); border-color:var(--amber);" onclick="renderQuestionBank()">← Back</button>
     </div>
@@ -2241,7 +2243,7 @@ async function callHelper(path, body) {
 function codeBoxHTML() {
   if (!aiOn()) return '';
   if (!helperReady()) return `<div class="code-box">AI answers aren't connected yet.</div>`;
-  if (!getCode()) return `<div class="code-box">A grown-up needs to add an access code in Settings ⚙ before you can get answers.</div>`;
+  if (!getCode()) return `<div class="code-box">A grown-up needs to add an access code in <a href="#" class="settings-link" onclick="openSettings(); return false;">Settings (the ⚙ at the top right)</a> before you can get answers.</div>`;
   const left = localStorage.getItem('mw_left');
   return `<div class="code-box"><span class="code-left">Questions left: <strong>${escHtml(left ?? '?')}</strong></span></div>`;
 }

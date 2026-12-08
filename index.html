@@ -1194,8 +1194,6 @@
   body.ai-off .qa-toggle + .expand-section,
   body.ai-off #navQuestions,
   body.ai-off #navAnswers { display: none !important; }
-  /* On with limits: no question box on the wonder cards (questions are added from Recent) */
-  body.ai-limits .card .question-zone { display: none !important; }
 
   .kid-note {
     background: var(--amber-pale); border-left: 4px solid var(--amber); border-radius: 4px;
@@ -1229,7 +1227,7 @@
   .wonder-btn .wb-emoji { font-size: 15px; filter: grayscale(1); opacity: 0.6; }
   .wonder-btn.on { background: var(--amber-pale); border-color: var(--amber); color: var(--ink); }
   .wonder-btn.on .wb-emoji { filter: none; opacity: 1; }
-  body.ai-limits .card .wonder-btn, body.ai-off .card .wonder-btn { display: inline-flex; }
+  body.ai-off .card .wonder-btn { display: inline-flex; }
 
   /* Recent tab */
   .recent-tools { display: flex; gap: 10px; align-items: center; margin: 4px 0 18px; flex-wrap: wrap; }
@@ -2031,19 +2029,18 @@ function showAnswerProblem(problem, detail) {
 
 // ═══════════════════════════════════════════════════════════
 //  GROWN-UPS' SETTINGS
-//  AI answers have three modes:
-//   on      question box on every wonder (as before)
-//   limits  no question box on wonders; questions are added later from
-//           the Recent tab, ideally with a grown-up
-//   off     no questions or answers at all
+//  AI answers are On (question box on every wonder) or Off (no
+//  questions or answers at all).
 // ═══════════════════════════════════════════════════════════
-const AI_MODES = ['on', 'limits', 'off'];
+const AI_MODES = ['on', 'off'];
 
 function readSettings() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem('mw_settings') || '{}') || {}; } catch (e) { s = {}; }
   // Older versions stored ai as true/false.
   if (s.ai === true) s.ai = 'on';
+  // The old "On with limits" option is now just On.
+  if (s.ai === 'limits') s.ai = 'on';
   // New visitors start with questions and voice typing on.
   if (!AI_MODES.includes(s.ai)) s.ai = 'on';
   s.voice = s.voice !== false;
@@ -2058,7 +2055,6 @@ function voiceOn() { const s = readSettings(); return s.ai !== 'off' && s.voice 
 function applySettings() {
   const mode = aiMode();
   document.body.classList.toggle('ai-off', mode === 'off');
-  document.body.classList.toggle('ai-limits', mode === 'limits');
   document.body.classList.toggle('voice-on', voiceOn());
 }
 
@@ -2141,7 +2137,6 @@ function renderSettings() {
       <div class="set-help price-note" style="margin-bottom:6px"><strong>Free while we're trying it out.</strong>
         Your access code comes with a set number of questions. If you run out and want more, just ask.</div>
       ${opt('on', 'On', 'Kids can write a question on any wonder, then get answers together in the Questions tab.')}
-      ${opt('limits', 'On with limits', "No question box while looking at wonders. Kids tap 🤔 to remember a wonder, then ask questions later from the Recent tab, with you.")}
       ${opt('off', 'Off', 'Just the wonders. No questions or answers.')}
     </div>` + voiceRow + codeSection + privacy + `
     <div class="set-card"><h3>Say thanks</h3>
@@ -2155,7 +2150,8 @@ function setAi(mode) {
   if (!AI_MODES.includes(mode)) return;
   const s = readSettings();
   s.ai = mode;
-  if (mode === 'off') s.voice = false;
+  // Turning questions on turns the microphone on too; off turns both off.
+  s.voice = mode === 'on';
   writeSettings(s);
   renderSettings();
   if (typeof renderRecent === 'function') renderRecent();
@@ -2719,7 +2715,7 @@ function renderRecent() {
 
   const sub = mode === 'off'
     ? 'Wonders you looked at in the last 7 days, newest first.'
-    : 'Wonders you looked at in the last 7 days, newest first. Open one to ask a question about it' + (mode === 'limits' ? ', together with a grown-up.' : '.');
+    : 'Wonders you looked at in the last 7 days, newest first. Open one to ask a question about it' + '.';
   let out = `<div class="tab-section-title">Recent wonders</div>
     <div class="tab-section-sub">${sub}</div>`;
 

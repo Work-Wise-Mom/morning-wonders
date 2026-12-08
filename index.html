@@ -2150,8 +2150,7 @@ function setAi(mode) {
   if (!AI_MODES.includes(mode)) return;
   const s = readSettings();
   s.ai = mode;
-  // Turning questions on turns the microphone on too; off turns both off.
-  s.voice = mode === 'on';
+  // The microphone choice is kept as is: it only shows while questions are On.
   writeSettings(s);
   renderSettings();
   if (typeof renderRecent === 'function') renderRecent();

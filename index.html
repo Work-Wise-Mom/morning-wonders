@@ -1180,6 +1180,15 @@
   .set-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; color: var(--ink); margin: 0 0 6px; }
   .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .set-help { font-size: 13px; color: var(--ink-faint); margin-top: 6px; line-height: 1.5; }
+  .tip-card { background: #fbf3e4; border-color: var(--amber-pale); border-left: 4px solid var(--amber); }
+  .tip-card .tip-lead { margin: 0 0 12px; line-height: 1.55; }
+  .tip-btn {
+    display: inline-block; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 12px 20px; border: 1.5px solid var(--amber); border-radius: 2px;
+    background: var(--amber); color: white; text-decoration: none; cursor: pointer;
+  }
+  .tip-btn:hover { background: var(--rust); border-color: var(--rust); }
+  .tip-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .set-input {
     font-family: 'DM Mono', monospace; font-size: 16px; letter-spacing: 2px;
     padding: 9px 10px; border: 1px solid var(--ink-faint); border-radius: 2px; background: white; color: var(--ink);
@@ -2225,10 +2234,10 @@ function renderSettings() {
       ${opt('on', 'On', 'Kids can write a question on any wonder, then get answers together in the Questions tab.')}
       ${opt('off', 'Off', 'Just the wonders. No questions or answers.')}
     </div>` + voiceRow + codeSection + privacy + `
-    <div class="set-card"><h3>Say thanks</h3>
-      <div class="set-help">Enjoying Morning Wonders? If you'd like to thank the app's creator, you can send a tip on
-        <a href="https://venmo.com/u/vtmags" target="_blank" rel="noopener noreferrer" class="settings-link">Venmo (@vtmags)</a>.
-        Please put "Morning Wonders" in the note.</div>
+    <div class="set-card tip-card"><h3>For grown-ups: like the app?</h3>
+      <p class="tip-lead">Parents, Morning Wonders is free to use. If it's sparked some good questions at your house, you can buy me a coffee.</p>
+      <a class="tip-btn" href="https://venmo.com/vtmags?txn=pay&amp;amount=5&amp;note=morning%20wonders%20app%20%F0%9F%8C%A4%EF%B8%8F" target="_blank" rel="noopener noreferrer">Send $5 on Venmo</a>
+      <div class="set-help">Totally optional, and just for parents. It opens Venmo to @vtmags with $5 filled in, and you can change the amount before you send. On a computer? Send from the Venmo app on your phone.</div>
     </div>` + done;
 }
 
